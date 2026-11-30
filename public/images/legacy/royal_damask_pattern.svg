@@ -1,0 +1,29 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="damaskGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#73192F" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#380916" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Background Damask Motif in Royal Crimson & Deep Burgundy -->
+  <rect width="120" height="120" fill="#3D0B1A"/>
+  <!-- Central Acanthus Floral Flourish -->
+  <path d="M60 18 C52 28, 42 34, 38 48 C35 58, 40 68, 48 70 C54 72, 58 67, 60 62 C62 67, 66 72, 72 70 C80 68, 85 58, 82 48 C78 34, 68 28, 60 18 Z" fill="#5E1428" opacity="0.6"/>
+  <path d="M60 28 C55 35, 48 40, 46 50 C44 56, 48 62, 53 63 C57 64, 59 60, 60 56 C61 60, 63 64, 67 63 C72 62, 76 56, 74 50 C72 40, 65 35, 60 28 Z" fill="#2E0611" opacity="0.7"/>
+  <!-- Side Flourishes -->
+  <path d="M15 60 C24 54, 30 46, 32 36 C24 40, 16 48, 15 60 Z" fill="#4F1021" opacity="0.45"/>
+  <path d="M105 60 C96 54, 90 46, 88 36 C96 40, 104 48, 105 60 Z" fill="#4F1021" opacity="0.45"/>
+  <path d="M15 60 C24 66, 30 74, 32 84 C24 80, 16 72, 15 60 Z" fill="#4F1021" opacity="0.45"/>
+  <path d="M105 60 C96 66, 90 74, 88 84 C96 80, 104 72, 105 60 Z" fill="#4F1021" opacity="0.45"/>
+  <!-- Corner Acanthus Ornaments -->
+  <path d="M0 0 C10 6, 16 14, 18 24 C14 18, 6 12, 0 0 Z" fill="#4F1021" opacity="0.35"/>
+  <path d="M120 0 C110 6, 104 14, 102 24 C106 18, 114 12, 120 0 Z" fill="#4F1021" opacity="0.35"/>
+  <path d="M0 120 C10 114, 16 106, 18 96 C14 102, 6 108, 0 120 Z" fill="#4F1021" opacity="0.35"/>
+  <path d="M120 120 C110 114, 104 106, 102 96 C106 102, 114 108, 120 120 Z" fill="#4F1021" opacity="0.35"/>
+  <!-- Central Diamond Accent -->
+  <circle cx="60" cy="85" r="2.5" fill="#C5A36B" opacity="0.25"/>
+  <circle cx="0" cy="60" r="2" fill="#C5A36B" opacity="0.2"/>
+  <circle cx="120" cy="60" r="2" fill="#C5A36B" opacity="0.2"/>
+  <circle cx="60" cy="0" r="2" fill="#C5A36B" opacity="0.2"/>
+  <circle cx="60" cy="120" r="2" fill="#C5A36B" opacity="0.2"/>
+</svg>
