@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -239,6 +240,12 @@ export default function LegacyWall() {
       window.__lenis?.start()
     }
   }, [selectedExhibit])
+
+  const openExhibit = useCallback((exhibit) => {
+    hoveredIndexRef.current = -1
+    setHoveredState(null)
+    setSelectedExhibit(exhibit)
+  }, [])
 
   const navigateExhibit = (direction) => {
     if (!selectedExhibit) return
@@ -838,7 +845,7 @@ export default function LegacyWall() {
                     {/* Layer 3: Interactive image button with zero CSS transform conflicts */}
                     <button
                       type="button"
-                      onClick={() => setSelectedExhibit(exhibit)}
+                      onClick={() => openExhibit(exhibit)}
                       aria-label={`Inspect Exhibit #${exhibit.id}: ${exhibit.title}`}
                       className="group relative w-full h-full block overflow-hidden bg-charcoal-950 ring-1 ring-gold-500/35 text-left shadow-lg"
                     >
@@ -867,8 +874,8 @@ export default function LegacyWall() {
               className="relative w-full h-[540px] md:h-[620px] lg:h-[710px] xl:h-[770px]"
             >
               {fieldTiles.map(({ exhibit, slot }, index) => {
-                const isHovered = hoveredState?.index === index
-                const isDimmed = hoveredState !== null && !isHovered
+                const isHovered = !selectedExhibit && hoveredState?.index === index
+                const isDimmed = !selectedExhibit && hoveredState !== null && !isHovered
                 const distFromCenter = Math.hypot(
                   parseFloat(slot.left) - 45,
                   parseFloat(slot.top) - 40
@@ -891,6 +898,7 @@ export default function LegacyWall() {
                     }}
                     data-dist-center={distFromCenter}
                     onMouseEnter={() => {
+                      if (selectedExhibit) return
                       setHoveredState({ exhibit, index, nearBottom, cardHorizontalClass })
                       const metric = metricsRef.current.items[index]
                       if (metric) spawnRipple(metric.cx, metric.cy, 1.1)
@@ -909,7 +917,7 @@ export default function LegacyWall() {
                       {/* Layer 3: Interactive frame & image presentation */}
                       <button
                         type="button"
-                        onClick={() => setSelectedExhibit(exhibit)}
+                        onClick={() => openExhibit(exhibit)}
                         aria-label={`Inspect Exhibit #${exhibit.id}: ${exhibit.title}`}
                         className={`group relative w-full h-full block overflow-hidden cursor-pointer text-left focus:outline-none transition-[opacity,box-shadow] duration-300 bg-charcoal-950 ${
                           isHovered
@@ -990,10 +998,12 @@ export default function LegacyWall() {
         </div>
       </div>
 
-      {/* FULL-SCREEN ROYAL ARCHIVAL DOSSIER LIGHTBOX */}
-      <AnimatePresence>
-        {selectedExhibit && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 lg:p-10 select-none">
+      {/* FULL-SCREEN ROYAL ARCHIVAL DOSSIER LIGHTBOX (Portaled to document.body above all stacking contexts) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedExhibit && (
+              <div className="fixed inset-0 z-[999] flex items-center justify-center p-3 sm:p-6 lg:p-10 select-none">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1142,9 +1152,11 @@ export default function LegacyWall() {
                 </div>
               </div>
             </motion.div>
-          </div>
+              </div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   )
 }

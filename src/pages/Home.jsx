@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
@@ -9,11 +8,6 @@ import {
   MapPin,
   Clock,
   CheckCircle,
-  Eye,
-  X,
-  Flower2,
-  Tent,
-  PartyPopper,
 } from 'lucide-react'
 import Container from '../components/common/Container'
 import SectionHeading from '../components/common/SectionHeading'
@@ -22,9 +16,10 @@ import VideoHero from '../components/home/VideoHero'
 import LegacyWall from '../components/home/LegacyWall'
 import CelebrationExperiences from '../components/home/CelebrationExperiences'
 import ArtistryCarousel from '../components/home/ArtistryCarousel'
+import TopWorksChronicle from '../components/home/TopWorksChronicle'
+import EventServices from '../components/home/EventServices'
 import AboutShowcase from '../components/about/AboutShowcase'
 import BRAND_INFO from '../config/brand'
-import IMAGES from '../config/images'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -39,8 +34,6 @@ function WhatsAppIcon({ className = 'w-4 h-4' }) {
 
 export default function Home() {
   const pageRef = useRef(null)
-  const [activeCategory, setActiveCategory] = useState('all')
-  const [selectedImage, setSelectedImage] = useState(null)
   const [inquirySuccess, setInquirySuccess] = useState(false)
   const [inquiryForm, setInquiryForm] = useState({
     name: '',
@@ -50,21 +43,6 @@ export default function Home() {
     notes: '',
   })
 
-  // Pause Lenis while gallery lightbox is open
-  useEffect(() => {
-    if (selectedImage) {
-      document.body.style.overflow = 'hidden'
-      window.__lenis?.stop()
-    } else {
-      document.body.style.overflow = 'unset'
-      window.__lenis?.start()
-    }
-    return () => {
-      document.body.style.overflow = 'unset'
-      window.__lenis?.start()
-    }
-  }, [selectedImage])
-
   // GSAP + ScrollTrigger staggered section animations
   useEffect(() => {
     const pageEl = pageRef.current
@@ -72,27 +50,9 @@ export default function Home() {
 
     const mm = gsap.matchMedia()
 
-    // All viewports (reduced-motion safe): rentals & contact section reveals
+    // All viewports (reduced-motion safe): contact section reveal
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        const rentalCards = gsap.utils.toArray('[data-rental-card]', pageEl)
-        if (rentalCards.length) {
-          gsap.from(rentalCards, {
-            y: 30,
-            opacity: 0,
-            duration: 0.75,
-            stagger: 0.1,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: '#rentals',
-              start: 'top 78%',
-              once: true,
-              refreshPriority: 1,
-            },
-          })
-        }
-
         const contactCols = gsap.utils.toArray('[data-contact-reveal]', pageEl)
         if (contactCols.length) {
           gsap.from(contactCols, {
@@ -133,12 +93,6 @@ export default function Home() {
     }, 6000)
   }
 
-  // Filtered gallery items
-  const galleryItems =
-    activeCategory === 'all'
-      ? IMAGES.gallery
-      : IMAGES.gallery.filter((item) => item.category === activeCategory)
-
   return (
     <div ref={pageRef} className="w-full bg-ivory text-charcoal overflow-x-clip">
       {/* =========================================================
@@ -147,9 +101,9 @@ export default function Home() {
       <VideoHero />
 
       {/* =========================================================
-          SECTION 2: THE LEGACY WALL (Interactive Archival Wall)
+          SECTION 2: ABOUT BRAHMA EVENTS (Story, Pillars & Heritage)
           ========================================================= */}
-      <LegacyWall />
+      <AboutShowcase />
 
       {/* =========================================================
           SECTION 3: CELEBRATION EXPERIENCES (Royal Weddings & Enterprise)
@@ -180,262 +134,22 @@ export default function Home() {
       </section>
 
       {/* =========================================================
-          SECTION 5: SELECTED CELEBRATIONS (Gallery & Lightbox)
+          SECTION 5: THE BRAHMA CHRONICLE (Top Works Magazine Spread)
           ========================================================= */}
-      <section id="gallery" className="py-24 sm:py-32 bg-burgundy-950 text-ivory-100 relative">
-        <Container>
-          <SectionHeading
-            light={true}
-            eyebrow="The Archives"
-            title="Selected Celebrations"
-            subtitle="An intimate photographic chronicle of ceremonies orchestrated across Rayagada, Koraput, and southern Odisha."
-          />
-
-          {/* Filter Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mb-12">
-            {[
-              { id: 'all', label: 'All Curations' },
-              { id: 'weddings', label: 'Royal Weddings' },
-              { id: 'sangeet', label: 'Sangeet & Stage' },
-              { id: 'decor', label: 'Floral & Decor' },
-              { id: 'festivals', label: 'Ganesh Puja Pandals' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveCategory(tab.id)}
-                className={`font-sans text-xs uppercase tracking-royal px-5 py-2.5 transition-all duration-300 border ${
-                  activeCategory === tab.id
-                    ? 'border-gold-400 bg-gold-500/20 text-gold-300 font-medium shadow-sm'
-                    : 'border-gold-500/20 text-ivory-200/70 hover:border-gold-500/50 hover:text-ivory-100'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Image Grid with Interactive Hover */}
-          <motion.div layout className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <AnimatePresence>
-              {galleryItems.map((item) => (
-                <motion.div
-                  key={item.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.4 }}
-                  className={`group relative overflow-hidden border border-gold-500/30 cursor-pointer aspect-[4/3] bg-burgundy-900 ${
-                    item.span || ''
-                  }`}
-                  onClick={() => setSelectedImage(item)}
-                >
-                  <img
-                    src={item.src}
-                    alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-burgundy-950 via-burgundy-950/40 to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
-
-                  {/* Caption & hover icon */}
-                  <div className="absolute inset-0 p-6 flex flex-col justify-between z-10">
-                    <div className="self-end opacity-0 group-hover:opacity-100 transition-opacity">
-                      <span className="w-8 h-8 rounded-none border border-gold-400 bg-burgundy-950/80 flex items-center justify-center text-gold-300">
-                        <Eye className="w-4 h-4" />
-                      </span>
-                    </div>
-                    <div>
-                      <span className="font-royal text-[9px] uppercase tracking-royal text-gold-400 block mb-1">
-                        {item.subtitle}
-                      </span>
-                      <h4 className="font-serif text-xl sm:text-2xl text-ivory-50 font-normal">
-                        {item.title}
-                      </h4>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
-
-          {/* Note */}
-          <div className="text-center mt-12 pt-6 border-t border-gold-500/20">
-            <span className="font-royal text-[11px] uppercase tracking-royal text-gold-400/80 block">
-              Direct In-House Lookbook &bull; Archival Photography Available on Request
-            </span>
-          </div>
-        </Container>
-
-        {/* Modal / Lightbox */}
-        <AnimatePresence>
-          {selectedImage && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 sm:p-8 backdrop-blur-md"
-              onClick={() => setSelectedImage(null)}
-            >
-              <div
-                data-lenis-prevent
-                className="relative max-w-4xl w-full bg-burgundy-950 border border-gold-500/60 p-4 sm:p-6"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  onClick={() => setSelectedImage(null)}
-                  className="absolute top-4 right-4 p-2 text-gold-300 hover:text-white"
-                  aria-label="Close image lightbox"
-                >
-                  <X className="w-6 h-6" />
-                </button>
-                <div className="aspect-[16/10] overflow-hidden mb-4 border border-gold-500/30">
-                  <img
-                    src={selectedImage.src}
-                    alt={selectedImage.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between">
-                  <div>
-                    <h3 className="font-serif text-2xl text-ivory-50 mb-1">{selectedImage.title}</h3>
-                    <p className="font-sans text-xs text-gold-400 uppercase tracking-widest">{selectedImage.subtitle}</p>
-                  </div>
-                  <Button
-                    href="#contact"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      setSelectedImage(null)
-                      const el = document.querySelector('#contact')
-                      if (el) {
-                        if (window.__lenis) {
-                          window.__lenis.start()
-                          window.__lenis.scrollTo(el, { offset: -80, duration: 1.3 })
-                        } else {
-                          el.scrollIntoView({ behavior: 'smooth' })
-                        }
-                      }
-                    }}
-                    variant="gold"
-                    size="sm"
-                    className="mt-4 sm:mt-0"
-                  >
-                    Inquire Similar Design
-                  </Button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </section>
+      <TopWorksChronicle />
 
       {/* =========================================================
           SECTION 6: SERVICES & RENTALS
           ========================================================= */}
-      <section id="rentals" className="py-24 sm:py-32 bg-ivory text-charcoal relative">
-        <Container>
-          <SectionHeading
-            eyebrow="Turnkey Capabilities"
-            title="Comprehensive Event Services"
-            subtitle="From individual tent house inventory to monumental Ganesh Puja pandals and complete wedding planning."
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mt-12">
-            {/* Service 1 */}
-            <div data-rental-card className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
-              <div>
-                <div className="w-12 h-12 border border-gold-500/50 bg-burgundy-900 text-gold-300 flex items-center justify-center mb-6">
-                  <Flower2 className="w-6 h-6" />
-                </div>
-                <span className="font-serif text-gold-700 italic text-sm mb-1 block">01 / Curated</span>
-                <h4 className="font-serif text-2xl text-burgundy-900 mb-3 font-normal">
-                  Event &amp; Floral Decor
-                </h4>
-                <p className="font-sans text-xs text-charcoal-700 leading-relaxed font-light mb-6">
-                  Complete spatial transformation featuring custom Mandaps, fresh botanical installations, grand stage scenography, and ambient venue lighting.
-                </p>
-              </div>
-              <ul className="text-[11px] font-sans text-charcoal-600 space-y-1.5 border-t border-gold-500/20 pt-4">
-                <li>&bull; Fresh flower arches &amp; varmala</li>
-                <li>&bull; Crystal chandeliers &amp; fairy lights</li>
-                <li>&bull; Custom royal sofa &amp; backdrop staging</li>
-              </ul>
-            </div>
-
-            {/* Service 2 */}
-            <div data-rental-card className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
-              <div>
-                <div className="w-12 h-12 border border-gold-500/50 bg-burgundy-900 text-gold-300 flex items-center justify-center mb-6">
-                  <Tent className="w-6 h-6" />
-                </div>
-                <span className="font-serif text-gold-700 italic text-sm mb-1 block">02 / Infrastructure</span>
-                <h4 className="font-serif text-2xl text-burgundy-900 mb-3 font-normal">
-                  Tent House &amp; Rentals
-                </h4>
-                <p className="font-sans text-xs text-charcoal-700 leading-relaxed font-light mb-6">
-                  Massive in-house rental repository in Rayagada: German hanger waterproof tents, royal shamianas, banquet furniture, and air cooling units.
-                </p>
-              </div>
-              <ul className="text-[11px] font-sans text-charcoal-600 space-y-1.5 border-t border-gold-500/20 pt-4">
-                <li>&bull; Heavy-duty German hanger structures</li>
-                <li>&bull; Luxury Chiavari &amp; banquet chairs</li>
-                <li>&bull; Carpet runners, misty fans &amp; generators</li>
-              </ul>
-            </div>
-
-            {/* Service 3 */}
-            <div data-rental-card className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
-              <div>
-                <div className="w-12 h-12 border border-gold-500/50 bg-burgundy-900 text-gold-300 flex items-center justify-center mb-6">
-                  <PartyPopper className="w-6 h-6" />
-                </div>
-                <span className="font-serif text-gold-700 italic text-sm mb-1 block">03 / Coordination</span>
-                <h4 className="font-serif text-2xl text-burgundy-900 mb-3 font-normal">
-                  Turnkey Party Planning
-                </h4>
-                <p className="font-sans text-xs text-charcoal-700 leading-relaxed font-light mb-6">
-                  End-to-end guest logistics, VIP hospitality, sound &amp; DJ console management, catering layout, and day-of timing choreography.
-                </p>
-              </div>
-              <ul className="text-[11px] font-sans text-charcoal-600 space-y-1.5 border-t border-gold-500/20 pt-4">
-                <li>&bull; Guest welcome &amp; traditional aarti</li>
-                <li>&bull; Sound systems &amp; live performers</li>
-                <li>&bull; Dedicated day-of production managers</li>
-              </ul>
-            </div>
-
-            {/* Service 4 */}
-            <div data-rental-card className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
-              <div>
-                <div className="w-12 h-12 border border-gold-500/50 bg-burgundy-900 text-gold-300 flex items-center justify-center mb-6">
-                  <Crown className="w-6 h-6" />
-                </div>
-                <span className="font-serif text-gold-700 italic text-sm mb-1 block">04 / Heritage Special</span>
-                <h4 className="font-serif text-2xl text-burgundy-900 mb-3 font-normal">
-                  Ganesh Puja Packages
-                </h4>
-                <p className="font-sans text-xs text-charcoal-700 leading-relaxed font-light mb-6">
-                  Rayagada&apos;s celebrated hallmark: monumental temple-replica pandals, theatrical idol lighting, safety barricades, and public celebration management.
-                </p>
-              </div>
-              <ul className="text-[11px] font-sans text-charcoal-600 space-y-1.5 border-t border-gold-500/20 pt-4">
-                <li>&bull; Replicas of historic Indian temples</li>
-                <li>&bull; Kinetic lighting &amp; holy sanctum setup</li>
-                <li>&bull; Complete civic sound &amp; tent structure</li>
-              </ul>
-            </div>
-          </div>
-        </Container>
-      </section>
+      <EventServices />
 
       {/* =========================================================
-          SECTION 6.5: ABOUT BRAHMA EVENTS (Story, Pillars & Heritage)
+          SECTION 7: THE LEGACY WALL (Interactive Archival Wall)
           ========================================================= */}
-      <AboutShowcase />
+      <LegacyWall />
 
       {/* =========================================================
-          SECTION 7: FINAL ENQUIRY (Burgundy Background & WhatsApp)
+          SECTION 8: FINAL ENQUIRY & RESERVATION FORM
           ========================================================= */}
       <section id="contact" className="py-24 sm:py-32 bg-burgundy-900 text-ivory-100 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-96 h-96 bg-gold-500/5 blur-3xl pointer-events-none rounded-full" />

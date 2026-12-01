@@ -2,10 +2,7 @@ import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight, MapPin } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import Container from '../common/Container'
-import BRAND_INFO from '../../config/brand'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -18,7 +15,7 @@ import imgPillar04 from '../../assets/images/legacy/exhibit-02-marigold-sanctum.
 
 const WHAT_WE_BRING = [
   {
-    number: '01',
+    number: '',
     title: 'Event Management',
     description:
       'Planning and coordinating weddings, engagements, birthdays, anniversaries, social celebrations and corporate events.',
@@ -26,7 +23,7 @@ const WHAT_WE_BRING = [
     alt: 'Event management by Brahma Events',
   },
   {
-    number: '02',
+    number: '',
     title: 'Creative Decoration & Floral Artistry',
     description:
       'Designing wedding stages, floral arrangements, themed backdrops, mandaps and distinctive event environments.',
@@ -34,7 +31,7 @@ const WHAT_WE_BRING = [
     alt: 'Creative floral backdrop and decoration by Brahma Events',
   },
   {
-    number: '03',
+    number: '',
     title: 'Tent House & Equipment Rentals',
     description:
       'Providing tents, lighting equipment and event decoration essentials for functions of different scales.',
@@ -42,7 +39,7 @@ const WHAT_WE_BRING = [
     alt: 'Event lighting and structural setup by Brahma Traders & Events',
   },
   {
-    number: '04',
+    number: '',
     title: 'Religious & Community Celebrations',
     description:
       'Supporting traditional ceremonies, religious festivals, public gatherings and community events.',
@@ -130,9 +127,8 @@ export default function AboutShowcase({ standalone = false }) {
           PART A: EDITORIAL STORY & PHILOSOPHY (Royal Burgundy)
           ========================================================= */}
       <div
-        className={`bg-[#35151F] text-[#F7F2E9] ${
-          standalone ? 'pt-36 sm:pt-40 pb-24 sm:pb-32' : 'py-24 sm:py-32'
-        } relative border-t border-[#C5A36B]/25`}
+        className={`bg-[#35151F] text-[#F7F2E9] ${standalone ? 'pt-36 sm:pt-40 pb-24 sm:pb-32' : 'py-24 sm:py-32'
+          } relative border-t border-[#C5A36B]/25`}
       >
         <Container>
           {/* Editorial Intro Header */}
@@ -269,130 +265,132 @@ export default function AboutShowcase({ standalone = false }) {
       </div>
 
       {/* =========================================================
-          PART B: WHAT WE BRING TOGETHER + ROOTED IN RAYAGADA (Ivory)
+          PART B: WHAT WE BRING TOGETHER (Display-Only Atmospheric Showcase)
           ========================================================= */}
-      <div className="bg-[#F7F2E9] text-[#241A19] py-24 sm:py-32 relative border-t border-[#C5A36B]/25">
-        <Container>
-          {/* Section Title */}
+      <div
+        className="relative text-[#241A19] pt-20 sm:pt-28 overflow-hidden border-t border-[#C5A36B]/25"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 80% 50% at 50% 6%, #FCF8F2 0%, #F5ECE0 52%, #EADCCB 100%)',
+        }}
+      >
+        {/* Subtle Architectural Halo Ring Behind Header */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 w-[540px] h-[540px] sm:w-[760px] sm:h-[760px] rounded-full border border-[#C5A36B]/25 z-0"
+        />
+
+        {/* Centered Editorial Title */}
+        <Container className="relative z-20">
           <motion.div
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.7 }}
-            className="max-w-2xl mb-16 sm:mb-20"
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="text-center max-w-3xl mx-auto pb-8 sm:pb-12"
           >
-            <span className="font-sans text-[11px] uppercase tracking-[0.26em] text-[#C5A36B] font-semibold block mb-3">
-              Integrated Execution
-            </span>
-            <h3 className="font-serif text-3xl sm:text-5xl text-[#35151F] font-normal leading-[1.1]">
+            <div className="flex items-center justify-center gap-4 mb-4">
+              <span className="h-px w-8 sm:w-14 bg-[#C5A36B]/60" />
+              <span className="font-sans text-[10px] sm:text-[11px] uppercase tracking-[0.3em] text-[#8C6F3D] font-semibold">
+                Brahma Experience
+              </span>
+              <span className="h-px w-8 sm:w-14 bg-[#C5A36B]/60" />
+            </div>
+
+            <h3 className="font-serif text-4xl sm:text-5xl lg:text-[4rem] text-[#2D0F18] font-normal leading-[1.06] tracking-tight mb-4">
               What We Bring Together
             </h3>
-            <div className="h-px w-20 bg-[#C5A36B] mt-6" />
-          </motion.div>
 
-          {/* 01 - 04 Asymmetric Editorial Pillars */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 lg:gap-x-16 gap-y-16 lg:gap-y-20 pb-24 border-b border-[#C5A36B]/35">
+            <p className="font-sans text-[10px] sm:text-xs uppercase tracking-[0.28em] text-[#5E4943] font-medium">
+              Four Disciplines. One Extraordinary Experience.
+            </p>
+
+            {/* Centered Diamond Hairline Divider */}
+            <div className="flex items-center justify-center gap-3 mt-6 max-w-xs mx-auto">
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#C5A36B]/70" />
+              <span className="text-[#C5A36B] text-xs select-none">&#10022;</span>
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#C5A36B]/70" />
+            </div>
+          </motion.div>
+        </Container>
+
+        {/* Seamless 4-Column Full-Width Display Showcase (Non-Interactive Display Only) */}
+        <div className="relative z-10 w-full -mt-6 sm:-mt-10 select-none cursor-default">
+          {/* Top Atmospheric Ivory Mist Blending Header into Photography */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 inset-x-0 h-28 sm:h-40 bg-gradient-to-b from-[#F5ECE0] via-[#F5ECE0]/75 to-transparent z-20"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-0 max-w-[1920px] mx-auto">
             {WHAT_WE_BRING.map((pillar, index) => (
               <motion.article
                 key={pillar.number}
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 28 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.65, delay: index * 0.08 }}
-                className="group grid grid-cols-1 sm:grid-cols-12 gap-6 items-center"
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.85,
+                  delay: index * 0.12,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="group relative h-[460px] sm:h-[520px] lg:h-[600px] xl:h-[640px] overflow-hidden bg-[#241A19] border-b sm:border-b-0 sm:border-r border-[#F7F2E9]/25 last:border-r-0 last:border-b-0"
               >
-                <div className="sm:col-span-5 overflow-hidden aspect-[4/3] sm:aspect-square bg-[#EBE2D3]">
+                {/* Slow Atmospheric Zoom Image Wrapper (separated from GSAP data-about-img transform) */}
+                <div className="absolute inset-0 transition-transform duration-[1100ms] ease-out group-hover:scale-[1.045] will-change-transform">
                   <img
                     data-about-img
                     src={pillar.image}
                     alt={pillar.alt}
                     loading="lazy"
-                    className="w-full h-full object-cover object-center will-change-transform transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    className="w-full h-full object-cover object-center brightness-[0.94] contrast-[1.04] transition-all duration-700 group-hover:brightness-100"
                   />
                 </div>
-                <div className="sm:col-span-7 flex flex-col">
-                  <span className="font-sans text-xs tracking-[0.24em] uppercase text-[#C5A36B] font-semibold mb-2">
+
+                {/* Warm Ivory Edge Sheen & Rich Espresso Bottom Readability Scrim */}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F5ECE0]/20 via-transparent to-[#18070B]/92" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#19080C]/95 via-[#2A1015]/60 to-transparent transition-opacity duration-700 group-hover:opacity-90" />
+
+                {/* Bottom Overlay Display Typography */}
+                <div className="relative z-10 h-full flex flex-col justify-end px-7 sm:px-8 pb-10 sm:pb-12 pt-24">
+                  <span className="font-serif text-5xl xl:text-[3.5rem] font-light text-[#F7F2E9]/85 leading-none mb-3 transition-all duration-700 group-hover:text-[#E2C995] group-hover:-translate-y-1">
                     {pillar.number}
                   </span>
-                  <h4 className="font-serif text-2xl sm:text-3xl text-[#35151F] font-normal leading-snug mb-3">
+
+                  <h4 className="font-serif text-2xl xl:text-[1.7rem] text-[#FBF9F4] font-normal leading-[1.18] mb-3 transition-transform duration-700 group-hover:-translate-y-0.5">
                     {pillar.title}
                   </h4>
-                  <p className="font-sans text-sm text-[#241A19]/80 font-light leading-[1.75]">
+
+                  <p className="font-sans text-xs sm:text-[13px] text-[#F7F2E9]/85 font-light leading-[1.7] max-w-[30ch]">
                     {pillar.description}
                   </p>
+
+                  {/* Non-Interactive Gold Accent Line */}
+                  <div className="mt-5 flex items-center gap-3">
+                    <span className="h-px w-10 bg-[#C5A36B]/70 transition-all duration-700 group-hover:w-20 group-hover:bg-[#E2C995]" />
+                    <span className="text-[10px] text-[#C5A36B]/80 opacity-0 group-hover:opacity-100 transition-opacity duration-700">
+                      &#10022;
+                    </span>
+                  </div>
                 </div>
               </motion.article>
             ))}
           </div>
 
-          {/* Rooted in Rayagada & Closing Signature */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.75 }}
-            className="pt-20 sm:pt-24 max-w-3xl mx-auto text-center"
-          >
-            <div className="inline-flex items-center gap-2 font-sans text-[11px] uppercase tracking-[0.26em] text-[#C5A36B] font-semibold mb-4">
-              <MapPin className="w-3.5 h-3.5" />
-              <span>Rayagada, Odisha</span>
+          {/* Bottom Atmospheric Footnote Strip */}
+          <div className="bg-[#F7F2E9] border-y border-[#C5A36B]/30 py-4 px-6 sm:px-12">
+            <div className="max-w-[1600px] mx-auto flex items-center justify-between text-[10px] font-sans uppercase tracking-[0.26em] text-[#421724]/80">
+              <span className="flex items-center gap-2.5">
+                <span className="h-3 w-px bg-[#C5A36B]/70" />
+                <span> &bull; </span>
+              </span>
+              <span className="flex items-center gap-2 text-[#421724] font-medium">
+                <span></span>
+                <span className="text-[#C5A36B]">&#10022;</span>
+              </span>
             </div>
-
-            <h3 className="font-serif text-3xl sm:text-5xl text-[#35151F] font-normal leading-[1.12] mb-6">
-              Rooted in Rayagada. Ready for Every Celebration.
-            </h3>
-
-            <p className="font-sans text-sm sm:text-base text-[#241A19]/80 font-light leading-relaxed mb-4 max-w-xl mx-auto">
-              Based in Rayagada, Odisha, Brahma Events serves customers across Rayagada and
-              neighbouring districts.
-            </p>
-
-            <p className="font-sans text-sm sm:text-base text-[#241A19]/80 font-light leading-relaxed mb-10 max-w-xl mx-auto">
-              Every celebration is an opportunity to create something meaningful, beautiful and
-              memorable.
-            </p>
-
-            <div className="h-px w-20 bg-[#C5A36B] mx-auto mb-8" />
-
-            <p className="font-sans text-xs uppercase tracking-[0.3em] text-[#421724] font-semibold mb-2">
-              Brahma Events
-            </p>
-            <p className="font-serif italic text-xl sm:text-2xl text-[#35151F] mb-10">
-              Your Occasion. Our Commitment. A Celebration to Remember.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              {standalone ? (
-                <Link
-                  to="/contact"
-                  className="inline-flex items-center gap-3 px-8 py-4 bg-[#35151F] hover:bg-[#421724] text-[#F7F2E9] font-sans text-xs uppercase tracking-[0.22em] font-medium transition-colors"
-                >
-                  <span>Plan Your Celebration</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#C5A36B]" />
-                </Link>
-              ) : (
-                <a
-                  href="#contact"
-                  className="inline-flex items-center gap-3 px-8 py-4 bg-[#35151F] hover:bg-[#421724] text-[#F7F2E9] font-sans text-xs uppercase tracking-[0.22em] font-medium transition-colors"
-                >
-                  <span>Plan Your Celebration</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#C5A36B]" />
-                </a>
-              )}
-
-              <a
-                href={`https://wa.me/${BRAND_INFO.contact.whatsapp}?text=${encodeURIComponent(
-                  'Namaste Brahma Events, I would like to enquire about event management, decoration, or tent-house arrangements.'
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-8 py-4 border border-[#35151F]/35 hover:border-[#35151F] text-[#35151F] font-sans text-xs uppercase tracking-[0.22em] font-medium transition-colors"
-              >
-                <span>Enquire on WhatsApp</span>
-              </a>
-            </div>
-          </motion.div>
-        </Container>
+          </div>
+        </div>
       </div>
     </section>
   )

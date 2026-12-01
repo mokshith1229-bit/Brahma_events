@@ -74,7 +74,7 @@ export default function VideoHero({
 
   const handleScrollToStory = (e) => {
     e.preventDefault()
-    const target = document.querySelector('#legacy-wall')
+    const target = document.querySelector('#about')
     if (target) {
       if (window.__lenis) {
         window.__lenis.scrollTo(target, { offset: -40, duration: 1.4 })
@@ -170,7 +170,7 @@ export default function VideoHero({
           {/* Minimal Explore Our Story CTA */}
           <div className="mt-4 flex flex-col sm:flex-row items-center gap-4">
             <Button
-              href="#legacy-wall"
+              href="#about"
               onClick={handleScrollToStory}
               variant="gold"
               size="lg"
@@ -190,13 +190,13 @@ export default function VideoHero({
 
       {/* Subtle Scroll Indicator */}
       <a
-        href="#legacy-wall"
+        href="#about"
         onClick={handleScrollToStory}
         className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center space-y-2 text-gold-400/80 hover:text-gold-200 transition-colors group cursor-pointer"
-        aria-label="Scroll to The Legacy Wall"
+        aria-label="Scroll to About Brahma Events"
       >
         <span className="font-royal text-[9px] uppercase tracking-royal select-none">
-          Archive
+          Discover
         </span>
         <motion.div
           animate={{ y: [0, 6, 0] }}

@@ -9,8 +9,6 @@ import {
   Crown,
   Flower2,
   Layers,
-  Pause,
-  Play,
   Sparkles,
   X,
 } from 'lucide-react'
@@ -25,9 +23,6 @@ const ARTISTRY_ITEMS = [
     eyebrow: 'Lighting',
     icon: Sparkles,
     data: IMAGES.artistry.lighting,
-    waveColor: '#43121E',
-    bodyGradient: 'linear-gradient(165deg, #4B1523 0%, #2B0912 65%, #1B040A 100%)',
-    medallionBg: '#3D101B',
     badgeLabel: 'Atmosphere & Glow',
   },
   {
@@ -35,9 +30,6 @@ const ARTISTRY_ITEMS = [
     eyebrow: 'Botanicals',
     icon: Flower2,
     data: IMAGES.artistry.floral,
-    waveColor: '#5B1A2B',
-    bodyGradient: 'linear-gradient(165deg, #611E30 0%, #380E19 65%, #23060E 100%)',
-    medallionBg: '#4C1423',
     badgeLabel: 'Sacred Floristry',
   },
   {
@@ -45,9 +37,6 @@ const ARTISTRY_ITEMS = [
     eyebrow: 'Architecture',
     icon: Crown,
     data: IMAGES.artistry.mandap,
-    waveColor: '#193524',
-    bodyGradient: 'linear-gradient(165deg, #1F402C 0%, #112619 65%, #09170E 100%)',
-    medallionBg: '#163020',
     badgeLabel: 'Palace Craftsmanship',
   },
   {
@@ -55,58 +44,66 @@ const ARTISTRY_ITEMS = [
     eyebrow: 'Production',
     icon: Layers,
     data: IMAGES.artistry.stage,
-    waveColor: '#2B1B33',
-    bodyGradient: 'linear-gradient(165deg, #352140 0%, #1D1024 65%, #110816 100%)',
-    medallionBg: '#271730',
     badgeLabel: 'Grand Scenography',
   },
 ]
 
 const RING_SIZE = 8
+const THETA_STEP = (Math.PI * 2) / RING_SIZE
 const RING_CARDS = Array.from({ length: RING_SIZE }, (_, idx) => {
   const base = ARTISTRY_ITEMS[idx % ARTISTRY_ITEMS.length]
-  return { ...base, uid: `${base.key}-${idx}`, ringIdx: idx, origIdx: idx % ARTISTRY_ITEMS.length }
+  return {
+    ...base,
+    uid: `${base.key}-${idx}`,
+    ringIdx: idx,
+    origIdx: idx % ARTISTRY_ITEMS.length,
+  }
 })
 
-const IVORY_SPOTLIGHT_WAVE = '#F9EEDB'
-const IVORY_SPOTLIGHT_GRADIENT =
-  'linear-gradient(170deg, #FFFDF8 0%, #FBF0DC 58%, #F2DEC0 100%)'
+// Consistent Royal Burgundy card theme across every slot (never changes colors when centered)
+const CARD_WAVE_FILL = '#2D0A15'
+const CARD_BODY_GRADIENT =
+  'linear-gradient(170deg, #320C18 0%, #240710 62%, #170309 100%)'
+const CARD_MEDALLION_BG = '#3A101E'
 
 export default function ArtistryCarousel() {
-  const [isPaused, setIsPaused] = useState(false)
-  const [activeSlot, setActiveSlot] = useState(1) // Starts with Botanicals centered between Lighting & Mandap
+  const [activeSlot, setActiveSlot] = useState(1)
   const [hoveredSlot, setHoveredSlot] = useState(-1)
   const [inspectItem, setInspectItem] = useState(null)
 
   const sectionStageRef = useRef(null)
+  const cylinderTrackRef = useRef(null)
   const cardRefs = useRef([])
 
-  const isPausedRef = useRef(false)
   const hoveredSlotRef = useRef(-1)
   const activeSlotRef = useRef(1)
   const inspectItemRef = useRef(null)
   const reducedMotionRef = useRef(false)
-  const introGatherRef = useRef(0.75)
-  const introTweenRef = useRef(null)
 
-  const coverflowRef = useRef({
+  const cylinderRef = useRef({
     phase: 1,
-    phaseVel: 0,
-    nudge: 0,
-    speed: 0.58,
+    scrollPhaseOffset: 0,
+    cruiseFactor: 1,
+    baseSpeed: 0.28, // Gentle, stately cylindrical rotation
     stageWidth: 1200,
     isDragging: false,
     dragLastX: 0,
-    dragMomentum: 0,
+    dragVelocity: 0,
   })
 
-  useEffect(() => {
-    isPausedRef.current = isPaused
-  }, [isPaused])
+  const manualTweenRef = useRef(null)
+  const cruiseTweenRef = useRef(null)
 
   useEffect(() => {
     hoveredSlotRef.current = hoveredSlot
-  }, [hoveredSlot])
+    const targetCruise = hoveredSlot >= 0 || inspectItem ? 0 : 1
+    cruiseTweenRef.current?.kill()
+    cruiseTweenRef.current = gsap.to(cylinderRef.current, {
+      cruiseFactor: targetCruise,
+      duration: 0.65,
+      ease: 'power2.out',
+    })
+  }, [hoveredSlot, inspectItem])
 
   useEffect(() => {
     inspectItemRef.current = inspectItem
@@ -136,44 +133,22 @@ export default function ArtistryCarousel() {
     const el = sectionStageRef.current
     if (!el) return
     const w = el.clientWidth
-    if (w > 0) coverflowRef.current.stageWidth = w
+    if (w > 0) cylinderRef.current.stageWidth = w
   }, [])
 
-  const playOpenCloseIntro = useCallback((startVal = 0.75) => {
-    if (reducedMotionRef.current) {
-      introGatherRef.current = 0
-      return
-    }
-    introTweenRef.current?.kill()
-    const proxy = { val: startVal }
-    introGatherRef.current = startVal
-
-    const tl = gsap.timeline({
-      onUpdate: () => {
-        introGatherRef.current = proxy.val
-      },
-    })
-    tl.to(proxy, { val: -0.15, duration: 0.9, ease: 'power3.inOut' })
-      .to(proxy, { val: 0.16, duration: 0.7, ease: 'sine.inOut' })
-      .to(proxy, { val: 0, duration: 0.75, ease: 'power2.out' })
-
-    introTweenRef.current = tl
-  }, [])
-
-  // GSAP ScrollTrigger Open-Close Entrance + ResizeObserver
+  // GSAP ScrollTrigger: smooth entrance + scrubbed cylindrical scroll rotation + ResizeObserver
   useEffect(() => {
     const el = sectionStageRef.current
-    if (!el) return undefined
+    const track = cylinderTrackRef.current
+    if (!el || !track) return undefined
 
     const mq =
       typeof window !== 'undefined' && window.matchMedia
         ? window.matchMedia('(prefers-reduced-motion: reduce)')
         : null
     reducedMotionRef.current = Boolean(mq?.matches)
-    if (reducedMotionRef.current) introGatherRef.current = 0
     const onReducedChange = (e) => {
       reducedMotionRef.current = e.matches
-      if (e.matches) introGatherRef.current = 0
     }
     mq?.addEventListener('change', onReducedChange)
 
@@ -185,23 +160,43 @@ export default function ArtistryCarousel() {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
+        // Silky stage entry
         gsap.fromTo(
-          el,
-          { opacity: 0 },
+          track,
+          { opacity: 0, y: 36, scale: 0.96 },
           {
             opacity: 1,
-            duration: 0.6,
-            ease: 'power2.out',
-            clearProps: 'opacity',
+            y: 0,
+            scale: 1,
+            duration: 1.0,
+            ease: 'power3.out',
+            clearProps: 'opacity,transform',
             scrollTrigger: {
               trigger: el,
               start: 'top 86%',
               once: true,
               refreshPriority: 2,
-              onEnter: () => playOpenCloseIntro(0.75),
             },
           }
         )
+
+        // Smooth GSAP scrubbed cylindrical turn synchronized with page scroll
+        const scrollProxy = { offset: 0 }
+        gsap.to(scrollProxy, {
+          offset: 1.35,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1.25,
+            invalidateOnRefresh: true,
+            refreshPriority: 1,
+            onUpdate: () => {
+              cylinderRef.current.scrollPhaseOffset = scrollProxy.offset
+            },
+          },
+        })
       }, sectionStageRef)
 
       return () => ctx.revert()
@@ -211,59 +206,37 @@ export default function ArtistryCarousel() {
       mq?.removeEventListener('change', onReducedChange)
       ro?.disconnect()
       window.removeEventListener('resize', measureStage)
-      introTweenRef.current?.kill()
       mm.revert()
     }
-  }, [measureStage, playOpenCloseIntro])
+  }, [measureStage])
 
-  // 60fps Continuous 3D Coverflow + Floating Spring Loop
+  // Pure GSAP Ticker 3D Cylindrical Carousel Loop
   useEffect(() => {
-    let rafId = null
-    const startTime = performance.now()
-    let prevTime = startTime
+    const updateCylinder = (_time, deltaMs) => {
+      const dt = Math.min(0.05, Math.max(0.001, (deltaMs || 16.67) / 1000))
+      const cyl = cylinderRef.current
+      const w = cyl.stageWidth || 1200
 
-    const tick = (now) => {
-      const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) / 1000))
-      prevTime = now
-      const elapsed = (now - startTime) / 1000
-
-      const cf = coverflowRef.current
-      const w = cf.stageWidth || 1200
-
-      // Responsive 3D fan geometry matching the layered coverflow reference
       const isMobile = w < 640
       const isTablet = w >= 640 && w < 1024
-      const spread1 = isMobile ? w * 0.42 : isTablet ? 225 : 295
-      const outerStep = isMobile ? 36 : isTablet ? 58 : 74
 
-      if (!reducedMotionRef.current) {
-        const shouldHold =
-          isPausedRef.current ||
-          hoveredSlotRef.current >= 0 ||
-          cf.isDragging ||
-          Boolean(inspectItemRef.current)
-        const targetCruise = shouldHold ? 0 : 0.58 // brisk continuous rotation (~1.7s per card)
-        cf.speed += (targetCruise - cf.speed) * (1 - Math.exp(-7.5 * dt))
+      // Cylinder radius & depth tuned per viewport for true convex cylindrical curve
+      const radiusX = isMobile ? Math.max(230, w * 0.62) : isTablet ? 410 : 510
+      const radiusZ = isMobile ? 210 : isTablet ? 300 : 370
 
-        // Silky manual step/dot nudge + drag momentum integration
-        const nudgeAlpha = 1 - Math.exp(-11 * dt)
-        const nudgeStep = cf.nudge * nudgeAlpha
-        cf.nudge -= nudgeStep
-        cf.dragMomentum *= Math.exp(-5.5 * dt)
-
-        if (!cf.isDragging) {
-          cf.phase += cf.speed * dt + nudgeStep + cf.dragMomentum * dt
-        }
+      if (!reducedMotionRef.current && !cyl.isDragging) {
+        cyl.phase += cyl.baseSpeed * cyl.cruiseFactor * dt + cyl.dragVelocity * dt
+        cyl.dragVelocity *= Math.exp(-5.2 * dt)
       }
 
-      const wrappedPhase = ((cf.phase % RING_SIZE) + RING_SIZE) % RING_SIZE
+      const combinedPhase = cyl.phase + (reducedMotionRef.current ? 0 : cyl.scrollPhaseOffset)
+      const wrappedPhase = ((combinedPhase % RING_SIZE) + RING_SIZE) % RING_SIZE
       const nearestSlot = Math.round(wrappedPhase) % RING_SIZE
+
       if (nearestSlot !== activeSlotRef.current) {
         activeSlotRef.current = nearestSlot
         setActiveSlot(nearestSlot)
       }
-
-      const gather = introGatherRef.current
 
       for (let i = 0; i < RING_SIZE; i += 1) {
         const el = cardRefs.current[i]
@@ -273,72 +246,62 @@ export default function ArtistryCarousel() {
         if (rel > RING_SIZE / 2) rel -= RING_SIZE
         if (rel < -RING_SIZE / 2) rel += RING_SIZE
 
-        const absRel = Math.abs(rel)
-        const sign = rel >= 0 ? 1 : -1
+        const angleRad = rel * THETA_STEP
+        const angleDeg = (angleRad * 180) / Math.PI
+        const cosA = Math.cos(angleRad)
+        const sinA = Math.sin(angleRad)
 
-        // Piecewise horizontal fan curve: spread1 for primary +/-1 cards, tight fan for +/-2 and +/-3
-        const xSpread =
-          absRel <= 1
-            ? rel * spread1
-            : sign * (spread1 + (absRel - 1) * outerStep)
+        // True circular cylindrical positions in 3D space
+        const xPos = sinA * radiusX
+        const zPos = (cosA - 1) * radiusZ
+        const yPos = (1 - Math.max(0, cosA)) * (isMobile ? 10 : 14)
 
-        const xGatherPull = 1 - gather * 0.72
-        const xPos = xSpread * xGatherPull
+        // Subtle uniform perspective scale so center stays crisp and wings curve softly back
+        const scale = clamp(0.68 + 0.34 * ((cosA + 1) * 0.5), 0.68, 1.02)
 
-        // Gentle vertical arc + subtle organic floating motion + open/close lift
-        const floatY = reducedMotionRef.current
-          ? 0
-          : Math.sin(elapsed * 1.45 + i * 1.35) * (absRel < 0.5 ? 3.5 : 5.5)
-        const arcY = absRel <= 1 ? absRel * 16 : 16 + (absRel - 1) * 9
-        const yPos = arcY + floatY - gather * 10
+        // Smooth cylindrical rotation around Y axis
+        const rotY = angleDeg * 0.82
 
-        // Hero center scale (1.04) stepping smoothly down to outer fanned wings (0.76, 0.66)
-        const baseScale =
-          absRel <= 1
-            ? 1.04 - absRel * 0.16
-            : Math.max(0.62, 0.88 - (absRel - 1) * 0.11)
-        const scale = Math.max(0.58, baseScale - gather * 0.12)
-
-        // Perspective turn facing inward + delicate micro tilt
-        const rotY = clamp(-rel * 11, -30, 30)
-        const rotZ = reducedMotionRef.current
-          ? 0
-          : Math.sin(elapsed * 1.05 + i * 1.1) * 0.55 + gather * rel * 1.4
-
-        // Smooth visibility & back-edge opacity fade so cards wrapping behind never pop
+        // Smooth back-half visibility fade so wrapping cards glide behind cleanly
         let opacity = 1
-        if (absRel > 1.2 && absRel <= 2.2) {
-          opacity = 0.96 - (absRel - 1.2) * 0.34
-        } else if (absRel > 2.2 && absRel <= 3.35) {
-          opacity = Math.max(0, 0.62 - (absRel - 2.2) * 0.54)
-        } else if (absRel > 3.35) {
-          opacity = 0
+        if (cosA < 0.38) {
+          opacity = clamp((cosA + 0.38) / 0.76, 0, 1)
         }
 
-        const zIndex = Math.round(50 - absRel * 11)
+        const zIndex = Math.round(60 + cosA * 40)
+
         el.style.transform = `translate3d(${xPos.toFixed(2)}px, ${yPos.toFixed(
           2
-        )}px, 0) scale(${scale.toFixed(4)}) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg)`
+        )}px, ${zPos.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`
         el.style.zIndex = String(zIndex)
         el.style.opacity = opacity.toFixed(3)
-        el.style.pointerEvents = absRel <= 2.3 && opacity > 0.2 ? 'auto' : 'none'
+        el.style.pointerEvents = cosA > 0.2 && opacity > 0.25 ? 'auto' : 'none'
       }
-
-      rafId = requestAnimationFrame(tick)
     }
 
-    rafId = requestAnimationFrame(tick)
+    gsap.ticker.add(updateCylinder)
     return () => {
-      if (rafId) cancelAnimationFrame(rafId)
+      gsap.ticker.remove(updateCylinder)
+      manualTweenRef.current?.kill()
+      cruiseTweenRef.current?.kill()
     }
   }, [])
 
-  const stepBy = (dir) => {
-    coverflowRef.current.nudge += dir
+  const animatePhaseDelta = (delta) => {
+    const cyl = cylinderRef.current
+    manualTweenRef.current?.kill()
+    const targetPhase = Math.round(cyl.phase + delta)
+    manualTweenRef.current = gsap.to(cyl, {
+      phase: targetPhase,
+      duration: 1.05,
+      ease: 'power3.out',
+    })
   }
 
   const jumpToDot = (origIdx) => {
-    const wrapped = ((coverflowRef.current.phase % RING_SIZE) + RING_SIZE) % RING_SIZE
+    const cyl = cylinderRef.current
+    const totalNow = cyl.phase + cyl.scrollPhaseOffset
+    const wrapped = ((totalNow % RING_SIZE) + RING_SIZE) % RING_SIZE
     let bestDiff = 999
     for (const candidate of [origIdx, origIdx + 4]) {
       let diff = candidate - wrapped
@@ -346,35 +309,55 @@ export default function ArtistryCarousel() {
       if (diff < -RING_SIZE / 2) diff += RING_SIZE
       if (Math.abs(diff) < Math.abs(bestDiff)) bestDiff = diff
     }
-    coverflowRef.current.nudge += bestDiff
+    manualTweenRef.current?.kill()
+    manualTweenRef.current = gsap.to(cyl, {
+      phase: cyl.phase + bestDiff,
+      duration: 1.1,
+      ease: 'power3.out',
+    })
+  }
+
+  const handleCardAction = (card, isCenter) => {
+    if (isCenter) {
+      setInspectItem(card)
+      return
+    }
+    const cyl = cylinderRef.current
+    const totalNow = cyl.phase + cyl.scrollPhaseOffset
+    const wrapped = ((totalNow % RING_SIZE) + RING_SIZE) % RING_SIZE
+    let diff = card.ringIdx - wrapped
+    if (diff > RING_SIZE / 2) diff -= RING_SIZE
+    if (diff < -RING_SIZE / 2) diff += RING_SIZE
+    animatePhaseDelta(diff)
   }
 
   const handlePointerDown = (e) => {
     if (e.target.closest('button')) return
-    coverflowRef.current.isDragging = true
-    coverflowRef.current.dragLastX = e.clientX
-    coverflowRef.current.dragMomentum = 0
+    manualTweenRef.current?.kill()
+    cylinderRef.current.isDragging = true
+    cylinderRef.current.dragLastX = e.clientX
+    cylinderRef.current.dragVelocity = 0
   }
 
   const handlePointerMove = (e) => {
-    const cf = coverflowRef.current
-    if (!cf.isDragging) return
-    const dx = e.clientX - cf.dragLastX
-    cf.dragLastX = e.clientX
-    const deltaPhase = -dx / 260
-    cf.phase += deltaPhase
-    cf.dragMomentum = clamp(deltaPhase * 18, -6, 6)
+    const cyl = cylinderRef.current
+    if (!cyl.isDragging) return
+    const dx = e.clientX - cyl.dragLastX
+    cyl.dragLastX = e.clientX
+    const deltaPhase = -dx / 250
+    cyl.phase += deltaPhase
+    cyl.dragVelocity = clamp(deltaPhase * 16, -5, 5)
   }
 
   const handlePointerUp = () => {
-    coverflowRef.current.isDragging = false
+    cylinderRef.current.isDragging = false
   }
 
   const activeCategoryIdx = activeSlot % ARTISTRY_ITEMS.length
 
   return (
     <div className="relative mt-2 sm:mt-4">
-      {/* 3D Layered Perspective Stage */}
+      {/* 3D Cylindrical Perspective Stage */}
       <div
         ref={sectionStageRef}
         onPointerDown={handlePointerDown}
@@ -385,22 +368,26 @@ export default function ArtistryCarousel() {
           handlePointerUp()
           setHoveredSlot(-1)
         }}
-        style={{ perspective: '1400px' }}
-        className="relative w-full h-[435px] sm:h-[470px] lg:h-[505px] flex items-center justify-center overflow-hidden select-none cursor-grab active:cursor-grabbing"
+        style={{ perspective: '1650px' }}
+        className="relative w-full h-[455px] sm:h-[490px] lg:h-[525px] flex items-center justify-center overflow-hidden select-none cursor-grab active:cursor-grabbing"
       >
-        {/* Subtle Gold Architectural Floor Horizon Arc */}
+        {/* Soft Luxury Stage Shadow & Architectural Gold Horizon Arc */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-10 left-1/2 -translate-x-1/2 w-[320px] sm:w-[540px] h-12 rounded-full bg-[#35151F]/15 blur-2xl"
+        />
         <svg
           aria-hidden="true"
           viewBox="0 0 1200 60"
           preserveAspectRatio="none"
-          className="pointer-events-none absolute bottom-1 inset-x-0 w-full h-10 opacity-80"
+          className="pointer-events-none absolute bottom-1 inset-x-0 w-full h-10 opacity-85"
         >
           <defs>
             <linearGradient id="artistryFloorGold" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="rgba(197,163,107,0)" />
-              <stop offset="25%" stopColor="rgba(197,163,107,0.55)" />
+              <stop offset="25%" stopColor="rgba(197,163,107,0.5)" />
               <stop offset="50%" stopColor="rgba(218,186,125,0.9)" />
-              <stop offset="75%" stopColor="rgba(197,163,107,0.55)" />
+              <stop offset="75%" stopColor="rgba(197,163,107,0.5)" />
               <stop offset="100%" stopColor="rgba(197,163,107,0)" />
             </linearGradient>
           </defs>
@@ -408,216 +395,178 @@ export default function ArtistryCarousel() {
             d="M 20 8 Q 600 58 1180 8"
             fill="none"
             stroke="url(#artistryFloorGold)"
-            strokeWidth="2"
+            strokeWidth="1.75"
           />
         </svg>
 
-        {/* Left Navigation Circle Arrow */}
+        {/* Left Arrow Control */}
         <button
           type="button"
-          onClick={() => stepBy(-1)}
+          onClick={() => animatePhaseDelta(-1)}
           aria-label="Previous artistry craft"
-          className="hidden sm:flex items-center justify-center absolute left-2 lg:left-4 z-50 w-10 h-10 rounded-full border border-[#D4B57C]/70 bg-ivory-50/95 text-burgundy-900 shadow-[0_6px_18px_rgba(66,23,36,0.12)] hover:border-burgundy-800 hover:scale-105 transition-all cursor-pointer"
+          className="hidden sm:flex items-center justify-center absolute left-3 lg:left-6 z-50 w-11 h-11 rounded-full border border-[#C5A36B]/70 bg-[#FAF5EC]/90 backdrop-blur-md text-[#35151F] shadow-[0_8px_24px_rgba(53,21,31,0.12)] hover:bg-[#35151F] hover:text-[#F7F2E9] hover:border-[#35151F] transition-all duration-300 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
 
-        {/* Right Navigation Circle Arrow */}
+        {/* Right Arrow Control */}
         <button
           type="button"
-          onClick={() => stepBy(1)}
+          onClick={() => animatePhaseDelta(1)}
           aria-label="Next artistry craft"
-          className="hidden sm:flex items-center justify-center absolute right-2 lg:right-4 z-50 w-10 h-10 rounded-full border border-[#D4B57C]/70 bg-ivory-50/95 text-burgundy-900 shadow-[0_6px_18px_rgba(66,23,36,0.12)] hover:border-burgundy-800 hover:scale-105 transition-all cursor-pointer"
+          className="hidden sm:flex items-center justify-center absolute right-3 lg:right-6 z-50 w-11 h-11 rounded-full border border-[#C5A36B]/70 bg-[#FAF5EC]/90 backdrop-blur-md text-[#35151F] shadow-[0_8px_24px_rgba(53,21,31,0.12)] hover:bg-[#35151F] hover:text-[#F7F2E9] hover:border-[#35151F] transition-all duration-300 cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" />
         </button>
 
-        {/* 8 Fanned 3D Cards Centered Around Active Spotlight */}
-        {RING_CARDS.map((card) => {
-          const isCenter = card.ringIdx === activeSlot
-          const Icon = card.icon
-          const waveFill = isCenter ? IVORY_SPOTLIGHT_WAVE : card.waveColor
-          const panelGradient = isCenter ? IVORY_SPOTLIGHT_GRADIENT : card.bodyGradient
-          const medallionBg = isCenter ? '#F8EBCD' : card.medallionBg
+        {/* 3D Cylindrical Track Wrapper */}
+        <div
+          ref={cylinderTrackRef}
+          style={{ transformStyle: 'preserve-3d' }}
+          className="relative w-full h-full flex items-center justify-center"
+        >
+          {RING_CARDS.map((card) => {
+            const isCenter = card.ringIdx === activeSlot
+            const Icon = card.icon
 
-          return (
-            <div
-              key={card.uid}
-              ref={(el) => {
-                cardRefs.current[card.ringIdx] = el
-              }}
-              onMouseEnter={() => setHoveredSlot(card.ringIdx)}
-              onMouseLeave={() => setHoveredSlot(-1)}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[250px] sm:w-[295px] lg:w-[325px] h-[365px] sm:h-[395px] lg:h-[420px] will-change-transform [backface-visibility:hidden] [transform-style:preserve-3d]"
-            >
-              <article
-                onClick={() => {
-                  if (isCenter) {
-                    setInspectItem(card)
-                  } else {
-                    let diff = card.ringIdx - (((coverflowRef.current.phase % RING_SIZE) + RING_SIZE) % RING_SIZE)
-                    if (diff > RING_SIZE / 2) diff -= RING_SIZE
-                    if (diff < -RING_SIZE / 2) diff += RING_SIZE
-                    coverflowRef.current.nudge += diff
-                  }
+            return (
+              <div
+                key={card.uid}
+                ref={(el) => {
+                  cardRefs.current[card.ringIdx] = el
                 }}
-                className={`relative w-full h-full rounded-2xl overflow-hidden flex flex-col cursor-pointer transition-[border-color,box-shadow] duration-300 ${
-                  isCenter
-                    ? 'border-2 border-[#D9B97D] shadow-[0_28px_60px_rgba(66,23,36,0.22),0_0_24px_rgba(197,163,107,0.22)]'
-                    : 'border border-[#D5B372]/60 shadow-[0_20px_44px_rgba(24,8,12,0.28)]'
-                }`}
+                onMouseEnter={() => setHoveredSlot(card.ringIdx)}
+                onMouseLeave={() => setHoveredSlot(-1)}
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[250px] sm:w-[295px] lg:w-[320px] h-[375px] sm:h-[405px] lg:h-[430px] will-change-transform [backface-visibility:hidden] [transform-style:preserve-3d]"
               >
-                {/* Top Full-Bleed Artistry Photo */}
-                <div className="relative h-[47%] w-full overflow-hidden bg-charcoal-950">
-                  <img
-                    src={card.data.src}
-                    alt={card.data.title}
-                    draggable={false}
-                    className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/25" />
-                </div>
-
-                {/* Curved Gold S-Wave Divider + Overlapping Medallion Badge */}
-                <div className="relative -mt-8 z-10 pointer-events-none">
-                  <svg
-                    viewBox="0 0 400 44"
-                    preserveAspectRatio="none"
-                    className="w-full h-9 block"
-                  >
-                    <path
-                      d="M0 16 Q100 32 200 10 Q300 32 400 16 L400 44 L0 44 Z"
-                      fill={waveFill}
-                    />
-                    <path
-                      d="M0 16 Q100 32 200 10 Q300 32 400 16"
-                      fill="none"
-                      stroke="#D5B372"
-                      strokeWidth="2.4"
-                    />
-                  </svg>
-
-                  {/* Circular Gold Medallion Emblem */}
-                  <div
-                    style={{ backgroundColor: medallionBg }}
-                    className="absolute left-1/2 -top-2 -translate-x-1/2 w-11 h-11 rounded-full border-2 border-[#D5B372] shadow-[0_6px_16px_rgba(0,0,0,0.22)] flex items-center justify-center transition-colors duration-300"
-                  >
-                    <Icon className={`w-4 h-4 ${isCenter ? 'text-burgundy-800' : 'text-gold-300'}`} />
-                  </div>
-                </div>
-
-                {/* Card Content Body with Theme Transition */}
-                <div
-                  style={{ backgroundImage: panelGradient }}
-                  className="relative flex-1 px-5 sm:px-6 pt-3 pb-5 flex flex-col items-center justify-between text-center transition-all duration-300"
+                <article
+                  onClick={() => handleCardAction(card, isCenter)}
+                  className={`relative w-full h-full rounded-2xl overflow-hidden flex flex-col cursor-pointer transition-shadow duration-500 ${
+                    isCenter
+                      ? 'border border-[#D9B97D]/90 shadow-[0_32px_68px_rgba(36,10,18,0.34),0_0_28px_rgba(197,163,107,0.2)]'
+                      : 'border border-[#C5A36B]/55 shadow-[0_20px_44px_rgba(24,8,12,0.28)]'
+                  }`}
                 >
-                  <div>
-                    <div className="flex items-center justify-center gap-2.5 mb-2">
-                      <span
-                        className={`w-5 h-px ${
-                          isCenter ? 'bg-gold-600/60' : 'bg-gold-400/50'
-                        }`}
+                  {/* Top Full-Bleed Artistry Photo */}
+                  <div className="relative h-[48%] w-full overflow-hidden bg-charcoal-950">
+                    <img
+                      src={card.data.src}
+                      alt={card.data.title}
+                      draggable={false}
+                      className="w-full h-full object-cover object-center transition-transform duration-700 ease-out hover:scale-105"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-black/25" />
+                  </div>
+
+                  {/* Consistent Champagne-Gold S-Wave Divider + Medallion (No color swaps) */}
+                  <div className="relative -mt-8 z-10 pointer-events-none">
+                    <svg
+                      viewBox="0 0 400 44"
+                      preserveAspectRatio="none"
+                      className="w-full h-9 block"
+                    >
+                      <path
+                        d="M0 16 Q100 32 200 10 Q300 32 400 16 L400 44 L0 44 Z"
+                        fill={CARD_WAVE_FILL}
                       />
-                      <span
-                        className={`font-royal text-[10px] uppercase tracking-[0.22em] font-semibold ${
-                          isCenter ? 'text-gold-700' : 'text-gold-300/90'
-                        }`}
-                      >
-                        {card.eyebrow}
-                      </span>
-                      <span
-                        className={`w-5 h-px ${
-                          isCenter ? 'bg-gold-600/60' : 'bg-gold-400/50'
-                        }`}
+                      <path
+                        d="M0 16 Q100 32 200 10 Q300 32 400 16"
+                        fill="none"
+                        stroke="#D4B57C"
+                        strokeWidth="2.2"
                       />
+                    </svg>
+
+                    <div
+                      style={{ backgroundColor: CARD_MEDALLION_BG }}
+                      className="absolute left-1/2 -top-2 -translate-x-1/2 w-11 h-11 rounded-full border border-[#D4B57C] shadow-[0_6px_16px_rgba(0,0,0,0.3)] flex items-center justify-center"
+                    >
+                      <Icon className="w-4 h-4 text-[#EEDFBE]" />
+                    </div>
+                  </div>
+
+                  {/* Consistent Royal Burgundy Content Panel Across All Positions */}
+                  <div
+                    style={{ backgroundImage: CARD_BODY_GRADIENT }}
+                    className="relative flex-1 px-5 sm:px-6 pt-3 pb-5 flex flex-col items-center justify-between text-center"
+                  >
+                    <div>
+                      <div className="flex items-center justify-center gap-2.5 mb-2">
+                        <span className="w-5 h-px bg-[#C5A36B]/55" />
+                        <span className="font-royal text-[10px] uppercase tracking-[0.22em] font-semibold text-[#D4B57C]">
+                          {card.eyebrow}
+                        </span>
+                        <span className="w-5 h-px bg-[#C5A36B]/55" />
+                      </div>
+
+                      <h4 className="font-serif text-xl sm:text-[22px] leading-snug mb-2 font-normal text-[#F7F2E9]">
+                        {card.data.title}
+                      </h4>
+
+                      <p className="font-sans text-[11px] sm:text-xs leading-relaxed line-clamp-3 font-light text-[#F7F2E9]/80">
+                        {card.data.desc}
+                      </p>
                     </div>
 
-                    <h4
-                      className={`font-serif text-xl sm:text-[22px] leading-snug mb-2 font-medium ${
-                        isCenter ? 'text-burgundy-950' : 'text-ivory-50'
-                      }`}
-                    >
-                      {card.data.title}
-                    </h4>
-
-                    <p
-                      className={`font-sans text-[11px] sm:text-xs leading-relaxed line-clamp-3 font-light ${
-                        isCenter ? 'text-charcoal-700' : 'text-ivory-200/80'
-                      }`}
-                    >
-                      {card.data.desc}
-                    </p>
-                  </div>
-
-                  {/* Centerpiece Pill CTA vs Compact Circular Arrow */}
-                  {isCenter ? (
+                    {/* Consistent Champagne Gold Accent Action */}
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation()
-                        setInspectItem(card)
+                        handleCardAction(card, isCenter)
                       }}
-                      className="mt-2 inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-r from-[#4A1120] via-[#60182C] to-[#3A0C18] text-ivory-50 font-sans text-xs font-medium tracking-wide border border-gold-400/40 shadow-[0_8px_18px_rgba(66,23,36,0.28)] hover:scale-[1.03] transition-transform cursor-pointer"
+                      className={`mt-2 inline-flex items-center gap-2 px-5 py-2 rounded-full font-sans text-[11px] uppercase tracking-[0.18em] transition-all duration-300 cursor-pointer border ${
+                        isCenter
+                          ? 'bg-[#C5A36B]/18 border-[#D4B57C]/85 text-[#F7F2E9] hover:bg-[#C5A36B] hover:text-[#241A19]'
+                          : 'bg-black/20 border-[#C5A36B]/35 text-[#EEDFBE]/85 hover:border-[#D4B57C]'
+                      }`}
                     >
-                      <span>Explore Artistry</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-gold-300" />
+                      <span>Explore Craft</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </button>
-                  ) : (
-                    <div className="w-full flex justify-end mt-1">
-                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-gold-400/45 text-gold-200/90 bg-black/15">
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </article>
-            </div>
-          )
-        })}
+                  </div>
+                </article>
+              </div>
+            )
+          })}
+        </div>
       </div>
 
-      {/* Bottom Dots + Subtle Mobile Arrows / Play-Pause Controls */}
-      <div className="mt-2 flex items-center justify-center gap-4">
+      {/* Minimal Architectural Cylindrical Indicators (No Pause/Play clutter) */}
+      <div className="mt-3 flex items-center justify-center gap-4">
         <button
           type="button"
-          onClick={() => stepBy(-1)}
+          onClick={() => animatePhaseDelta(-1)}
           aria-label="Previous artistry craft mobile"
-          className="sm:hidden p-2 rounded-full border border-gold-500/40 bg-ivory-50 text-burgundy-900"
+          className="sm:hidden p-2 rounded-full border border-[#C5A36B]/50 bg-[#FAF5EC] text-[#35151F]"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
         </button>
 
-        <div className="flex items-center gap-2.5">
-          {ARTISTRY_ITEMS.map((item, idx) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => jumpToDot(idx)}
-              aria-label={`Focus ${item.data.title}`}
-              className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                activeCategoryIdx === idx
-                  ? 'w-2.5 bg-burgundy-900 ring-2 ring-gold-500/40 scale-110'
-                  : 'w-2.5 bg-gold-500/35 hover:bg-gold-500/70'
-              }`}
-            />
-          ))}
+        <div className="flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#C5A36B]/25 bg-[#FAF5EC]/75 backdrop-blur-sm">
+          {ARTISTRY_ITEMS.map((item, idx) => {
+            const isActive = activeCategoryIdx === idx
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => jumpToDot(idx)}
+                aria-label={`Focus ${item.data.title}`}
+                className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
+                  isActive
+                    ? 'w-7 bg-[#35151F]'
+                    : 'w-2 bg-[#C5A36B]/45 hover:bg-[#C5A36B]'
+                }`}
+              />
+            )
+          })}
         </div>
 
         <button
           type="button"
-          onClick={() => setIsPaused((prev) => !prev)}
-          aria-label={isPaused ? 'Resume coverflow carousel' : 'Pause coverflow carousel'}
-          className="p-1.5 rounded-full border border-gold-500/40 bg-ivory-50 text-burgundy-900 hover:border-burgundy-800 transition-colors cursor-pointer"
-          title={isPaused ? 'Resume motion' : 'Pause motion'}
-        >
-          {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => stepBy(1)}
+          onClick={() => animatePhaseDelta(1)}
           aria-label="Next artistry craft mobile"
-          className="sm:hidden p-2 rounded-full border border-gold-500/40 bg-ivory-50 text-burgundy-900"
+          className="sm:hidden p-2 rounded-full border border-[#C5A36B]/50 bg-[#FAF5EC] text-[#35151F]"
         >
           <ChevronRight className="w-3.5 h-3.5" />
         </button>

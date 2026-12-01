@@ -36,11 +36,11 @@ export const BRAND_INFO = {
   navLinks: [
     { label: 'Home', href: '#hero' },
     { label: 'About', href: '#about' },
-    { label: 'Legacy', href: '#legacy' },
     { label: 'Experiences', href: '#experiences' },
     { label: 'Artistry', href: '#artistry' },
     { label: 'Gallery', href: '#gallery' },
     { label: 'Rentals', href: '#rentals' },
+    { label: 'Legacy', href: '#legacy' },
     { label: 'Contact', href: '#contact' },
   ],
 }
