@@ -41,6 +41,8 @@ export default function Navbar() {
     }
   }
 
+  const primaryNavLinks = BRAND_INFO.navLinks.filter((link) => link.href !== '#contact')
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
@@ -49,34 +51,34 @@ export default function Navbar() {
           : 'bg-burgundy-950/75 backdrop-blur-sm py-5 border-b border-gold-500/15'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 flex items-center justify-between">
+      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 flex items-center justify-between gap-3 xl:gap-6">
         {/* Brahma Events Wordmark */}
         <a
           href="#hero"
           onClick={(e) => handleNavClick(e, '#hero')}
-          className="flex items-center space-x-3.5 group cursor-pointer"
+          className="flex items-center gap-2.5 xl:gap-3.5 group cursor-pointer shrink-0"
         >
-          <div className="w-10 h-10 border border-gold-500/50 flex items-center justify-center bg-burgundy-900 group-hover:border-gold-400 group-hover:bg-burgundy-800 transition-all duration-300">
-            <span className="font-royal text-gold-300 text-lg font-bold group-hover:text-gold-100">B</span>
+          <div className="w-9 h-9 xl:w-10 xl:h-10 border border-gold-500/50 flex items-center justify-center bg-burgundy-900 group-hover:border-gold-400 group-hover:bg-burgundy-800 transition-all duration-300 shrink-0">
+            <span className="font-royal text-gold-300 text-base xl:text-lg font-bold group-hover:text-gold-100">B</span>
           </div>
           <div className="flex flex-col">
-            <span className="font-royal text-gold-200 text-sm sm:text-base tracking-royal uppercase font-semibold leading-tight group-hover:text-gold-100 transition-colors">
+            <span className="font-royal text-gold-200 text-xs sm:text-sm xl:text-base tracking-[0.14em] xl:tracking-royal uppercase font-semibold leading-tight whitespace-nowrap group-hover:text-gold-100 transition-colors">
               Brahma Events
             </span>
-            <span className="text-[9px] font-sans text-gold-400/80 uppercase tracking-widest mt-0.5">
+            <span className="text-[8px] xl:text-[9px] font-sans text-gold-400/80 uppercase tracking-widest mt-0.5 whitespace-nowrap">
               Rayagada &bull; Odisha
             </span>
           </div>
         </a>
 
         {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center space-x-5 xl:space-x-7">
-          {BRAND_INFO.navLinks.map((link) => (
+        <nav className="hidden lg:flex items-center gap-2.5 xl:gap-5 2xl:gap-7">
+          {primaryNavLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
               onClick={(e) => handleNavClick(e, link.href)}
-              className="font-sans text-[11px] uppercase tracking-royal text-ivory-100/85 hover:text-gold-300 transition-colors relative py-1 group"
+              className="font-sans text-[10px] xl:text-[11px] uppercase tracking-[0.08em] xl:tracking-[0.18em] 2xl:tracking-royal text-ivory-100/85 hover:text-gold-300 transition-colors relative py-1 group whitespace-nowrap shrink-0"
             >
               {link.label}
               <span className="absolute bottom-0 left-0 w-0 h-px bg-gold-400 transition-all duration-300 group-hover:w-full" />
@@ -84,20 +86,33 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* Desktop CTA & Concierge */}
-        <div className="hidden lg:flex items-center space-x-6">
-          <a
-            href={`tel:${BRAND_INFO.contact.phone}`}
-            className="flex items-center text-xs text-gold-400 hover:text-gold-200 tracking-wider transition-colors"
-          >
-            <Phone className="w-3.5 h-3.5 mr-2 text-gold-500" />
-            <span className="font-sans text-[11px] tracking-wide">{BRAND_INFO.contact.phone}</span>
-          </a>
+        {/* Tablet & Desktop Contact + Enquire Now */}
+        <div className="hidden md:flex items-center ml-auto lg:ml-0 gap-3.5 xl:gap-7 shrink-0 lg:border-l lg:border-gold-500/20 lg:pl-3.5 xl:pl-7">
+          <div className="flex items-center gap-2.5 xl:gap-3.5 whitespace-nowrap shrink-0">
+            <a
+              href="#contact"
+              onClick={(e) => handleNavClick(e, '#contact')}
+              className="font-sans text-[10px] xl:text-[11px] uppercase tracking-[0.1em] xl:tracking-royal text-ivory-100/85 hover:text-gold-300 transition-colors relative py-1 group whitespace-nowrap shrink-0"
+            >
+              Contact
+              <span className="absolute bottom-0 left-0 w-0 h-px bg-gold-400 transition-all duration-300 group-hover:w-full" />
+            </a>
+            <a
+              href={`tel:${BRAND_INFO.contact.phone}`}
+              className="flex items-center gap-1.5 xl:gap-2 text-xs text-gold-400 hover:text-gold-200 tracking-wider transition-colors whitespace-nowrap shrink-0"
+            >
+              <Phone className="w-3.5 h-3.5 text-gold-500 shrink-0" />
+              <span className="font-sans text-[11px] tracking-normal xl:tracking-wide whitespace-nowrap">
+                {BRAND_INFO.contact.phone}
+              </span>
+            </a>
+          </div>
           <Button
             href="#contact"
             onClick={(e) => handleNavClick(e, '#contact')}
             size="sm"
             variant="gold"
+            className="whitespace-nowrap shrink-0 !px-3.5 xl:!px-5 !py-2 xl:!py-2.5 !text-[10px] xl:!text-xs !tracking-[0.14em] xl:!tracking-widest"
           >
             Enquire Now
           </Button>
@@ -107,7 +122,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setIsOpen(!isOpen)}
-          className="lg:hidden p-2 text-gold-300 hover:text-gold-100 focus:outline-none transition-colors"
+          className="lg:hidden p-2 text-gold-300 hover:text-gold-100 focus:outline-none transition-colors shrink-0"
           aria-label="Toggle navigation menu"
         >
           {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -123,7 +138,7 @@ export default function Navbar() {
           </div>
 
           <nav className="flex flex-col space-y-4">
-            {BRAND_INFO.navLinks.map((link) => (
+            {primaryNavLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
@@ -134,21 +149,30 @@ export default function Navbar() {
               </a>
             ))}
 
-            <div className="pt-4 flex flex-col space-y-4">
-              <a
-                href={`tel:${BRAND_INFO.contact.phone}`}
-                className="flex items-center text-xs text-gold-400 tracking-wider"
-              >
-                <Phone className="w-4 h-4 mr-2.5 text-gold-500" />
-                <span>{BRAND_INFO.contact.phone}</span>
-              </a>
+            <div className="md:hidden pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="flex items-center justify-between sm:justify-start gap-4 whitespace-nowrap">
+                <a
+                  href="#contact"
+                  onClick={(e) => handleNavClick(e, '#contact')}
+                  className="font-sans text-[11px] uppercase tracking-royal text-ivory-100/85 hover:text-gold-300 transition-colors whitespace-nowrap shrink-0"
+                >
+                  Contact
+                </a>
+                <a
+                  href={`tel:${BRAND_INFO.contact.phone}`}
+                  className="flex items-center gap-2 text-xs text-gold-400 hover:text-gold-200 tracking-wider transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Phone className="w-4 h-4 text-gold-500 shrink-0" />
+                  <span className="whitespace-nowrap">{BRAND_INFO.contact.phone}</span>
+                </a>
+              </div>
 
               <Button
                 href="#contact"
                 onClick={(e) => handleNavClick(e, '#contact')}
                 size="md"
                 variant="gold"
-                className="w-full text-center justify-center"
+                className="w-full sm:w-auto sm:ml-auto text-center justify-center whitespace-nowrap shrink-0"
               >
                 Enquire Now
               </Button>

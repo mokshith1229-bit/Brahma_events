@@ -1,9 +1,13 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Crown } from 'lucide-react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Button from '../common/Button'
 import IMAGES from '../../config/images'
 import localHeroVideo from './video/SRI SAI DECORATIONS 2.mp4'
+
+gsap.registerPlugin(ScrollTrigger)
 
 export default function VideoHero({
   videoSrc = localHeroVideo,
@@ -11,6 +15,9 @@ export default function VideoHero({
 }) {
   const [videoError, setVideoError] = useState(false)
   const videoRef = useRef(null)
+  const heroRef = useRef(null)
+  const heroMediaRef = useRef(null)
+  const heroContentRef = useRef(null)
 
   useEffect(() => {
     // Attempt play to avoid autoplay policy restrictions
@@ -19,6 +26,50 @@ export default function VideoHero({
         // Autoplay policy or interaction restriction handled
       })
     }
+  }, [])
+
+  // GSAP ScrollTrigger parallax & scale out on hero scroll
+  useEffect(() => {
+    const heroEl = heroRef.current
+    if (!heroEl) return undefined
+
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        if (heroMediaRef.current) {
+          gsap.to(heroMediaRef.current, {
+            yPercent: 14,
+            scale: 1.07,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          })
+        }
+        if (heroContentRef.current) {
+          gsap.to(heroContentRef.current, {
+            y: -44,
+            opacity: 0.2,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroEl,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          })
+        }
+      }, heroRef)
+
+      return () => ctx.revert()
+    })
+
+    return () => mm.revert()
   }, [])
 
   const handleScrollToStory = (e) => {
@@ -35,11 +86,15 @@ export default function VideoHero({
 
   return (
     <section
+      ref={heroRef}
       id="hero"
       className="relative min-h-screen w-full flex items-center justify-center bg-burgundy-950 text-ivory-100 overflow-hidden"
     >
       {/* Background Media: Local Video Asset or Poster Fallback */}
-      <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
+      <div
+        ref={heroMediaRef}
+        className="absolute inset-0 w-full h-full z-0 overflow-hidden will-change-transform"
+      >
         {!videoError ? (
           <video
             ref={videoRef}
@@ -76,7 +131,10 @@ export default function VideoHero({
       <div className="absolute inset-0 z-1 bg-black/35" />
 
       {/* Central Content */}
-      <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8 text-center flex flex-col items-center pt-20 pb-16">
+      <div
+        ref={heroContentRef}
+        className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8 text-center flex flex-col items-center pt-20 pb-16 will-change-transform"
+      >
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}

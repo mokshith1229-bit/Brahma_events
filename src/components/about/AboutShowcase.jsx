@@ -1,8 +1,13 @@
+import { useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight, MapPin } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Container from '../common/Container'
 import BRAND_INFO from '../../config/brand'
+
+gsap.registerPlugin(ScrollTrigger)
 
 import imgStoryMain from '../../assets/images/legacy/exhibit-01-royal-stage.jpg'
 import imgStoryAccent from '../../assets/images/legacy/exhibit-05-pichwai-mandap.jpg'
@@ -49,10 +54,77 @@ const WHAT_WE_BRING = [
 const DIVISIONS = ['Brahma Events', 'Brahma Traders & Events', 'Sri Sai Decorators']
 
 export default function AboutShowcase({ standalone = false }) {
+  const aboutRef = useRef(null)
+  const storyGridRef = useRef(null)
+  const storyLeftRef = useRef(null)
+  const storyPinRef = useRef(null)
+
+  useEffect(() => {
+    const aboutEl = aboutRef.current
+    if (!aboutEl) return undefined
+
+    const mm = gsap.matchMedia()
+
+    // Desktop: Pinned photography composition alongside scrolling editorial story
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        const gridEl = storyGridRef.current
+        const leftEl = storyLeftRef.current
+        const pinEl = storyPinRef.current
+
+        if (gridEl && leftEl && pinEl) {
+          ScrollTrigger.create({
+            trigger: gridEl,
+            start: 'top 110px',
+            end: () => `+=${Math.max(0, leftEl.offsetHeight - pinEl.offsetHeight)}`,
+            pin: pinEl,
+            pinSpacing: false,
+            anticipatePin: 1,
+            refreshPriority: 1,
+            invalidateOnRefresh: true,
+          })
+        }
+      }, aboutRef)
+
+      return () => ctx.revert()
+    })
+
+    // All screens: scrubbed image scaling + staggered pillar reveals
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        const aboutImgs = gsap.utils.toArray('[data-about-img]', aboutEl)
+        aboutImgs.forEach((img) => {
+          gsap.fromTo(
+            img,
+            { scale: 1.09, yPercent: -3 },
+            {
+              scale: 1,
+              yPercent: 3,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: img,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.75,
+                refreshPriority: 1,
+                invalidateOnRefresh: true,
+              },
+            }
+          )
+        })
+      }, aboutRef)
+
+      return () => ctx.revert()
+    })
+
+    return () => mm.revert()
+  }, [])
+
   return (
     <section
+      ref={aboutRef}
       id="about"
-      className="overflow-x-hidden relative"
+      className="overflow-x-clip relative"
     >
       {/* =========================================================
           PART A: EDITORIAL STORY & PHILOSOPHY (Royal Burgundy)
@@ -83,9 +155,10 @@ export default function AboutShowcase({ standalone = false }) {
           </motion.div>
 
           {/* 12-Column Asymmetric Story Spread */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div ref={storyGridRef} className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Left Column: Narrative & Operating Divisions */}
             <motion.div
+              ref={storyLeftRef}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
@@ -150,6 +223,7 @@ export default function AboutShowcase({ standalone = false }) {
 
             {/* Right Column: Layered Local Photography Composition */}
             <motion.div
+              ref={storyPinRef}
               initial={{ opacity: 0, y: 28 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
@@ -158,10 +232,11 @@ export default function AboutShowcase({ standalone = false }) {
             >
               <div className="relative overflow-hidden aspect-[4/3] bg-[#241A19]">
                 <img
+                  data-about-img
                   src={imgStoryMain}
                   alt="Brahma Events night floral arch stage in Rayagada"
                   loading="lazy"
-                  className="w-full h-full object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.03]"
+                  className="w-full h-full object-cover object-center will-change-transform transition-transform duration-700 ease-out hover:scale-[1.03]"
                 />
                 <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-[#C5A36B]/25" />
               </div>
@@ -169,10 +244,11 @@ export default function AboutShowcase({ standalone = false }) {
               <div className="grid grid-cols-12 gap-6 items-center">
                 <div className="col-span-5 sm:col-span-5 overflow-hidden aspect-square bg-[#241A19]">
                   <img
+                    data-about-img
                     src={imgStoryAccent}
                     alt="Sacred Pichwai mandap craftsmanship by Brahma Events"
                     loading="lazy"
-                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.04]"
+                    className="w-full h-full object-cover object-center will-change-transform transition-transform duration-700 ease-out hover:scale-[1.04]"
                   />
                 </div>
                 <div className="col-span-7 sm:col-span-7 bg-[#421724] p-6 sm:p-8 border border-[#C5A36B]/25 flex flex-col justify-center">
@@ -227,10 +303,11 @@ export default function AboutShowcase({ standalone = false }) {
               >
                 <div className="sm:col-span-5 overflow-hidden aspect-[4/3] sm:aspect-square bg-[#EBE2D3]">
                   <img
+                    data-about-img
                     src={pillar.image}
                     alt={pillar.alt}
                     loading="lazy"
-                    className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    className="w-full h-full object-cover object-center will-change-transform transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                   />
                 </div>
                 <div className="sm:col-span-7 flex flex-col">

@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
   Crown,
   Sparkles,
@@ -9,7 +11,6 @@ import {
   CheckCircle,
   Eye,
   X,
-  Layers,
   Flower2,
   Tent,
   PartyPopper,
@@ -20,9 +21,12 @@ import Button from '../components/common/Button'
 import VideoHero from '../components/home/VideoHero'
 import LegacyWall from '../components/home/LegacyWall'
 import CelebrationExperiences from '../components/home/CelebrationExperiences'
+import ArtistryCarousel from '../components/home/ArtistryCarousel'
 import AboutShowcase from '../components/about/AboutShowcase'
 import BRAND_INFO from '../config/brand'
 import IMAGES from '../config/images'
+
+gsap.registerPlugin(ScrollTrigger)
 
 // Custom WhatsApp SVG Icon
 function WhatsAppIcon({ className = 'w-4 h-4' }) {
@@ -34,6 +38,7 @@ function WhatsAppIcon({ className = 'w-4 h-4' }) {
 }
 
 export default function Home() {
+  const pageRef = useRef(null)
   const [activeCategory, setActiveCategory] = useState('all')
   const [selectedImage, setSelectedImage] = useState(null)
   const [inquirySuccess, setInquirySuccess] = useState(false)
@@ -44,6 +49,74 @@ export default function Home() {
     date: '',
     notes: '',
   })
+
+  // Pause Lenis while gallery lightbox is open
+  useEffect(() => {
+    if (selectedImage) {
+      document.body.style.overflow = 'hidden'
+      window.__lenis?.stop()
+    } else {
+      document.body.style.overflow = 'unset'
+      window.__lenis?.start()
+    }
+    return () => {
+      document.body.style.overflow = 'unset'
+      window.__lenis?.start()
+    }
+  }, [selectedImage])
+
+  // GSAP + ScrollTrigger staggered section animations
+  useEffect(() => {
+    const pageEl = pageRef.current
+    if (!pageEl) return undefined
+
+    const mm = gsap.matchMedia()
+
+    // All viewports (reduced-motion safe): rentals & contact section reveals
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        const rentalCards = gsap.utils.toArray('[data-rental-card]', pageEl)
+        if (rentalCards.length) {
+          gsap.from(rentalCards, {
+            y: 30,
+            opacity: 0,
+            duration: 0.75,
+            stagger: 0.1,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#rentals',
+              start: 'top 78%',
+              once: true,
+              refreshPriority: 1,
+            },
+          })
+        }
+
+        const contactCols = gsap.utils.toArray('[data-contact-reveal]', pageEl)
+        if (contactCols.length) {
+          gsap.from(contactCols, {
+            y: 28,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.14,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: '#contact',
+              start: 'top 78%',
+              once: true,
+              refreshPriority: 0,
+            },
+          })
+        }
+      }, pageRef)
+
+      return () => ctx.revert()
+    })
+
+    return () => mm.revert()
+  }, [])
 
   const handleInquirySubmit = (e) => {
     e.preventDefault()
@@ -67,7 +140,7 @@ export default function Home() {
       : IMAGES.gallery.filter((item) => item.category === activeCategory)
 
   return (
-    <div className="w-full bg-ivory text-charcoal overflow-x-hidden">
+    <div ref={pageRef} className="w-full bg-ivory text-charcoal overflow-x-clip">
       {/* =========================================================
           SECTION 1: CINEMATIC FULL-SCREEN VIDEO HERO
           ========================================================= */}
@@ -86,135 +159,23 @@ export default function Home() {
       {/* =========================================================
           SECTION 4: DECORATION ARTISTRY
           ========================================================= */}
-      <section id="artistry" className="py-24 sm:py-32 bg-ivory text-charcoal relative">
-        <Container>
+      <section
+        id="artistry"
+        className="py-20 sm:py-24 lg:py-28 bg-ivory text-charcoal relative overflow-hidden"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 90% 60% at 50% 45%, rgba(255, 250, 240, 0.95) 0%, rgba(247, 242, 233, 1) 70%, rgba(241, 231, 214, 1) 100%)',
+        }}
+      >
+        <Container size="wide">
           <SectionHeading
-            eyebrow="Artisanal Mastery"
+            eyebrow="Decoration"
             title="Decoration Artistry"
-            subtitle="The master craftsmanship behind our monumental physical structures, rare botanicals, and atmospheric illumination."
+            subtitle="Immersive décor experiences that transform spaces into timeless celebrations."
+            className="mb-6 lg:mb-8"
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mt-12">
-            {/* 1. Floral Artistry */}
-            <motion.div
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="border border-gold-500/30 bg-ivory-50 p-6 flex flex-col justify-between group hover:border-gold-500/70 transition-all duration-300"
-            >
-              <div>
-                <div className="aspect-[4/3] overflow-hidden mb-5 border border-gold-500/20">
-                  <img
-                    src={IMAGES.artistry.floral.src}
-                    alt={IMAGES.artistry.floral.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="flex items-center space-x-2 text-gold-600 mb-2">
-                  <Flower2 className="w-4 h-4" />
-                  <span className="font-royal text-[10px] uppercase tracking-royal font-semibold">Botanicals</span>
-                </div>
-                <h4 className="font-serif text-xl text-burgundy-900 mb-2 font-medium">
-                  {IMAGES.artistry.floral.title}
-                </h4>
-                <p className="font-sans text-xs text-charcoal-700 leading-relaxed font-light">
-                  {IMAGES.artistry.floral.desc}
-                </p>
-              </div>
-              <div className="h-px w-full bg-gold-500/20 mt-6" />
-            </motion.div>
-
-            {/* 2. Palace Mandaps */}
-            <motion.div
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="border border-gold-500/30 bg-ivory-50 p-6 flex flex-col justify-between group hover:border-gold-500/70 transition-all duration-300"
-            >
-              <div>
-                <div className="aspect-[4/3] overflow-hidden mb-5 border border-gold-500/20">
-                  <img
-                    src={IMAGES.artistry.mandap.src}
-                    alt={IMAGES.artistry.mandap.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="flex items-center space-x-2 text-gold-600 mb-2">
-                  <Crown className="w-4 h-4" />
-                  <span className="font-royal text-[10px] uppercase tracking-royal font-semibold">Architecture</span>
-                </div>
-                <h4 className="font-serif text-xl text-burgundy-900 mb-2 font-medium">
-                  {IMAGES.artistry.mandap.title}
-                </h4>
-                <p className="font-sans text-xs text-charcoal-700 leading-relaxed font-light">
-                  {IMAGES.artistry.mandap.desc}
-                </p>
-              </div>
-              <div className="h-px w-full bg-gold-500/20 mt-6" />
-            </motion.div>
-
-            {/* 3. Stage & Scenography */}
-            <motion.div
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="border border-gold-500/30 bg-ivory-50 p-6 flex flex-col justify-between group hover:border-gold-500/70 transition-all duration-300"
-            >
-              <div>
-                <div className="aspect-[4/3] overflow-hidden mb-5 border border-gold-500/20">
-                  <img
-                    src={IMAGES.artistry.stage.src}
-                    alt={IMAGES.artistry.stage.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="flex items-center space-x-2 text-gold-600 mb-2">
-                  <Layers className="w-4 h-4" />
-                  <span className="font-royal text-[10px] uppercase tracking-royal font-semibold">Production</span>
-                </div>
-                <h4 className="font-serif text-xl text-burgundy-900 mb-2 font-medium">
-                  {IMAGES.artistry.stage.title}
-                </h4>
-                <p className="font-sans text-xs text-charcoal-700 leading-relaxed font-light">
-                  {IMAGES.artistry.stage.desc}
-                </p>
-              </div>
-              <div className="h-px w-full bg-gold-500/20 mt-6" />
-            </motion.div>
-
-            {/* 4. Atmospheric Lighting */}
-            <motion.div
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="border border-gold-500/30 bg-ivory-50 p-6 flex flex-col justify-between group hover:border-gold-500/70 transition-all duration-300"
-            >
-              <div>
-                <div className="aspect-[4/3] overflow-hidden mb-5 border border-gold-500/20">
-                  <img
-                    src={IMAGES.artistry.lighting.src}
-                    alt={IMAGES.artistry.lighting.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="flex items-center space-x-2 text-gold-600 mb-2">
-                  <Sparkles className="w-4 h-4" />
-                  <span className="font-royal text-[10px] uppercase tracking-royal font-semibold">Lighting</span>
-                </div>
-                <h4 className="font-serif text-xl text-burgundy-900 mb-2 font-medium">
-                  {IMAGES.artistry.lighting.title}
-                </h4>
-                <p className="font-sans text-xs text-charcoal-700 leading-relaxed font-light">
-                  {IMAGES.artistry.lighting.desc}
-                </p>
-              </div>
-              <div className="h-px w-full bg-gold-500/20 mt-6" />
-            </motion.div>
-          </div>
+          <ArtistryCarousel />
         </Container>
       </section>
 
@@ -317,6 +278,7 @@ export default function Home() {
               onClick={() => setSelectedImage(null)}
             >
               <div
+                data-lenis-prevent
                 className="relative max-w-4xl w-full bg-burgundy-950 border border-gold-500/60 p-4 sm:p-6"
                 onClick={(e) => e.stopPropagation()}
               >
@@ -342,10 +304,18 @@ export default function Home() {
                   </div>
                   <Button
                     href="#contact"
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault()
                       setSelectedImage(null)
                       const el = document.querySelector('#contact')
-                      if (el) el.scrollIntoView({ behavior: 'smooth' })
+                      if (el) {
+                        if (window.__lenis) {
+                          window.__lenis.start()
+                          window.__lenis.scrollTo(el, { offset: -80, duration: 1.3 })
+                        } else {
+                          el.scrollIntoView({ behavior: 'smooth' })
+                        }
+                      }
                     }}
                     variant="gold"
                     size="sm"
@@ -373,7 +343,7 @@ export default function Home() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mt-12">
             {/* Service 1 */}
-            <div className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
+            <div data-rental-card className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
               <div>
                 <div className="w-12 h-12 border border-gold-500/50 bg-burgundy-900 text-gold-300 flex items-center justify-center mb-6">
                   <Flower2 className="w-6 h-6" />
@@ -394,7 +364,7 @@ export default function Home() {
             </div>
 
             {/* Service 2 */}
-            <div className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
+            <div data-rental-card className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
               <div>
                 <div className="w-12 h-12 border border-gold-500/50 bg-burgundy-900 text-gold-300 flex items-center justify-center mb-6">
                   <Tent className="w-6 h-6" />
@@ -415,7 +385,7 @@ export default function Home() {
             </div>
 
             {/* Service 3 */}
-            <div className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
+            <div data-rental-card className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
               <div>
                 <div className="w-12 h-12 border border-gold-500/50 bg-burgundy-900 text-gold-300 flex items-center justify-center mb-6">
                   <PartyPopper className="w-6 h-6" />
@@ -436,7 +406,7 @@ export default function Home() {
             </div>
 
             {/* Service 4 */}
-            <div className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
+            <div data-rental-card className="border border-gold-500/30 bg-ivory-50 p-8 flex flex-col justify-between hover:border-gold-500/70 transition-all duration-300 shadow-sm">
               <div>
                 <div className="w-12 h-12 border border-gold-500/50 bg-burgundy-900 text-gold-300 flex items-center justify-center mb-6">
                   <Crown className="w-6 h-6" />
@@ -474,7 +444,7 @@ export default function Home() {
         <Container className="relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Left Column: Direct Coordinates & WhatsApp CTA */}
-            <div className="lg:col-span-5 flex flex-col justify-between space-y-8">
+            <div data-contact-reveal className="lg:col-span-5 flex flex-col justify-between space-y-8">
               <div>
                 <div className="inline-flex items-center space-x-2 px-3 py-1 border border-gold-500/40 bg-burgundy-950/80 mb-6">
                   <Sparkles className="w-3.5 h-3.5 text-gold-400" />
@@ -530,7 +500,7 @@ export default function Home() {
             </div>
 
             {/* Right Column: Reservation Inquiry Form */}
-            <div className="lg:col-span-7 bg-burgundy-950/90 border border-gold-500/40 p-8 sm:p-12 shadow-2xl relative">
+            <div data-contact-reveal className="lg:col-span-7 bg-burgundy-950/90 border border-gold-500/40 p-8 sm:p-12 shadow-2xl relative">
               <div className="flex items-center justify-between mb-8 pb-4 border-b border-gold-500/20">
                 <div>
                   <h3 className="font-serif text-2xl sm:text-3xl text-ivory-50">

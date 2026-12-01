@@ -1,13 +1,35 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight, X, ChevronLeft, ChevronRight, MessageCircle } from 'lucide-react'
 import Container from '../common/Container'
 import BRAND_INFO from '../../config/brand'
 
+gsap.registerPlugin(ScrollTrigger)
+
 // Real Brahma Events photographs from local assets
 import imgWeddings from '../../assets/images/experiences/01-royal-weddings.jpeg'
-import imgEngagements from '../../assets/images/experiences/02-engagements.jpeg'
-import imgSangeet from '../../assets/images/experiences/03-sangeet-evenings.jpeg'
+import imgEngagementMain from '../../assets/images/experiences/engagements/engagement-main.jpg'
+import imgEngagement01 from '../../assets/images/experiences/engagements/engagement-01.jpg'
+import imgEngagement02 from '../../assets/images/experiences/engagements/engagement-02.jpg'
+import imgEngagement03 from '../../assets/images/experiences/engagements/engagement-03.jpg'
+import imgEngagement04 from '../../assets/images/experiences/engagements/engagement-04.jpg'
+import imgEngagement05 from '../../assets/images/experiences/engagements/engagement-05.jpg'
+import imgEngagement06 from '../../assets/images/experiences/engagements/engagement-06.jpg'
+import imgEngagement07 from '../../assets/images/experiences/engagements/engagement-07.jpg'
+import imgEngagement08 from '../../assets/images/experiences/engagements/engagement-08.jpg'
+import imgEngagement09 from '../../assets/images/experiences/engagements/engagement-09.jpg'
+import imgEngagement10 from '../../assets/images/experiences/engagements/engagement-10.jpg'
+import imgEngagement11 from '../../assets/images/experiences/engagements/engagement-11.jpg'
+import imgSangeetMain from '../../assets/images/experiences/sangeet/sangeet-main.jpg'
+import imgSangeet01 from '../../assets/images/experiences/sangeet/sangeet-01.jpg'
+import imgSangeet02 from '../../assets/images/experiences/sangeet/sangeet-02.jpg'
+import imgSangeet03 from '../../assets/images/experiences/sangeet/sangeet-03.jpg'
+import imgSangeet04 from '../../assets/images/experiences/sangeet/sangeet-04.jpg'
+import imgSangeet05 from '../../assets/images/experiences/sangeet/sangeet-05.jpg'
+import imgSangeet06 from '../../assets/images/experiences/sangeet/sangeet-06.jpg'
+import imgSangeet07 from '../../assets/images/experiences/sangeet/sangeet-07.jpg'
 import imgReceptionNight from '../../assets/images/legacy/exhibit-01-royal-stage.jpg'
 import imgReceptionHall from '../../assets/images/experiences/04-grand-receptions.jpeg'
 import imgBirthdays from '../../assets/images/experiences/05-birthdays.jpeg'
@@ -47,8 +69,20 @@ const EXPERIENCES_DATA = [
       'Romantic twilight backdrops woven with marigolds, brass lanterns, and warm ambient light to herald a couple’s lifelong promise.',
     editorialNote:
       'An engagement marks the poetic opening of two families uniting. We craft intimate focal sanctuaries framed by cascading fresh blooms, circular floral medallions, and twilight fairy lighting that invite effortless conversation and luminous portraiture.',
-    image: imgEngagements,
-    secondaryImage: imgGoldenThrone,
+    image: imgEngagementMain,
+    gallery: [
+      { src: imgEngagement01, alt: 'Poolside citrus and sunflower floral celebration stage' },
+      { src: imgEngagement02, alt: 'Marigold canopy lounge with geometric floral backdrops' },
+      { src: imgEngagement03, alt: 'Regal crimson throne framed in yellow and white marigolds' },
+      { src: imgEngagement04, alt: 'Riverside hanging marigold curtain and brass ritual vessels' },
+      { src: imgEngagement05, alt: 'Diamond marigold arch installation with brass ceremonial urns' },
+      { src: imgEngagement06, alt: 'Yellow sunflower arches under vibrant canopy framing' },
+      { src: imgEngagement07, alt: 'Mediterranean blue-tile and sunflower garden celebration dais' },
+      { src: imgEngagement08, alt: 'Parrot and lotus floral backdrop with carved brass kalash pillars' },
+      { src: imgEngagement09, alt: 'Triangular marigold arches with dual golden lotus ritual seating' },
+      { src: imgEngagement10, alt: 'Rose and marigold floral pyramids with hammered brass platters' },
+      { src: imgEngagement11, alt: 'Blush monogram floral arch with hanging marigold garlands' },
+    ],
     objectPosition: 'object-center',
     details: [
       'Circular marigold & seasonal botanical backdrops',
@@ -66,8 +100,16 @@ const EXPERIENCES_DATA = [
       'Suspended botanical foliage, sculpted light columns, and dramatic monochrome dancefloors built for unforgettable family performances.',
     editorialNote:
       'When evening falls, the celebration shifts into kinetic energy. Overhead canopies of cascading greenery and white blossoms meet rhythmic vertical light installations and expansive chevron performance floors—creating an intimate concert atmosphere where music and movement take centre stage.',
-    image: imgSangeet,
-    secondaryImage: imgReceptionHall,
+    image: imgSangeetMain,
+    gallery: [
+      { src: imgSangeet01, alt: 'Sangeet outdoor truss stage with illuminated arches' },
+      { src: imgSangeet02, alt: 'Sangeet starry LED stage with disco balls and chevron floor' },
+      { src: imgSangeet03, alt: 'Sangeet illuminated white arched stage with performers' },
+      { src: imgSangeet04, alt: 'Sangeet sequined arch backdrop with family performance' },
+      { src: imgSangeet05, alt: 'Sangeet open-air gold chandelier frame and vertical light rods' },
+      { src: imgSangeet06, alt: 'Sangeet grand floral arches and monochrome chevron dancefloor' },
+      { src: imgSangeet07, alt: 'Sangeet indoor chevron LED wall with golden arched framing' },
+    ],
     objectPosition: 'object-center',
     details: [
       'Overhead hanging botanical & floral ceiling installations',
@@ -186,14 +228,16 @@ const traditionalItem = EXPERIENCES_DATA[7]
 function EditorialImage({ src, alt, aspectClass, objectPosition = 'object-center', onClick }) {
   return (
     <div
+      data-gsap-image-wrap
       onClick={onClick}
       className={`group relative overflow-hidden bg-[#EBE2D3] cursor-pointer ${aspectClass}`}
     >
       <img
+        data-gsap-image
         src={src}
         alt={alt}
         loading="lazy"
-        className={`w-full h-full object-cover ${objectPosition} transition-transform duration-700 ease-out group-hover:scale-[1.035]`}
+        className={`w-full h-full object-cover will-change-transform ${objectPosition} transition-transform duration-700 ease-out group-hover:scale-[1.035]`}
       />
       <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-[#35151F]/10" />
     </div>
@@ -202,19 +246,20 @@ function EditorialImage({ src, alt, aspectClass, objectPosition = 'object-center
 
 function EditorialTextBlock({ item, onExplore, className = '' }) {
   return (
-    <div className={`flex flex-col items-start ${className}`}>
-      <div className="flex items-center gap-3 mb-3">
+    <div data-gsap-text className={`flex flex-col items-start ${className}`}>
+      <div data-gsap-stagger className="flex items-center gap-3 mb-3">
         <span className="font-sans text-[11px] font-medium tracking-[0.22em] uppercase text-[#C5A36B]">
           {item.number} &mdash; {item.category}
         </span>
       </div>
-      <h3 className="font-serif text-3xl sm:text-4xl text-[#35151F] font-normal leading-[1.15] mb-4">
+      <h3 data-gsap-stagger className="font-serif text-3xl sm:text-4xl text-[#35151F] font-normal leading-[1.15] mb-4">
         {item.title}
       </h3>
-      <p className="font-sans text-sm text-[#241A19]/80 leading-[1.75] font-light mb-6 max-w-md">
+      <p data-gsap-stagger className="font-sans text-sm text-[#241A19]/80 leading-[1.75] font-light mb-6 max-w-md">
         {item.shortDesc}
       </p>
       <button
+        data-gsap-stagger
         type="button"
         onClick={() => onExplore(item)}
         className="group/btn inline-flex items-center gap-3 font-sans text-xs uppercase tracking-[0.2em] text-[#421724] font-medium pb-1.5 border-b border-[#C5A36B]/70 hover:border-[#35151F] hover:text-[#35151F] transition-colors cursor-pointer"
@@ -226,8 +271,341 @@ function EditorialTextBlock({ item, onExplore, className = '' }) {
   )
 }
 
+function getExperienceSlides(experience) {
+  if (!experience) return []
+  const baseSlide = { src: experience.image, alt: experience.title }
+  if (experience.gallery?.length > 0) {
+    return [baseSlide, ...experience.gallery]
+  }
+  return [baseSlide]
+}
+
+function ExperienceGalleryStrip({
+  experienceId,
+  images,
+  activeIndex,
+  onSelectIndex,
+  objectPosition = 'object-center',
+}) {
+  const scrollRef = useRef(null)
+  const dragRef = useRef({ active: false, startX: 0, startScrollLeft: 0, moved: false })
+
+  // Reset horizontal scroll position when switching experience
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollLeft = 0
+    }
+  }, [experienceId])
+
+  // Allow vertical mouse wheel over the thumbnail strip to scroll horizontally
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+
+    const handleWheel = (e) => {
+      if (el.scrollWidth <= el.clientWidth) return
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault()
+        el.scrollLeft += e.deltaY
+      }
+    }
+
+    el.addEventListener('wheel', handleWheel, { passive: false })
+    return () => el.removeEventListener('wheel', handleWheel)
+  }, [])
+
+  const handleManualStep = (direction) => {
+    const el = scrollRef.current
+    if (!el) return
+    const step = Math.max(200, Math.round(el.clientWidth * 0.5))
+    el.scrollBy({
+      left: direction === 'next' ? step : -step,
+      behavior: 'smooth',
+    })
+  }
+
+  const handlePointerDown = (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return
+    const el = scrollRef.current
+    if (!el) return
+    dragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+      moved: false,
+    }
+  }
+
+  const handlePointerMove = (e) => {
+    if (!dragRef.current.active) return
+    const el = scrollRef.current
+    if (!el) return
+    const dx = e.clientX - dragRef.current.startX
+    if (Math.abs(dx) > 5) {
+      dragRef.current.moved = true
+      el.scrollLeft = dragRef.current.startScrollLeft - dx
+    }
+  }
+
+  const handlePointerEnd = () => {
+    if (!dragRef.current.active) return
+    dragRef.current.active = false
+    requestAnimationFrame(() => {
+      dragRef.current.moved = false
+    })
+  }
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between gap-4">
+        <span className="font-sans text-[10px] uppercase tracking-[0.22em] text-[#421724] font-semibold">
+          Curated Gallery &bull; {images.length} Moments
+        </span>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleManualStep('prev')}
+            className="p-1.5 border border-[#C5A36B]/40 text-[#35151F] hover:bg-[#35151F] hover:text-[#F7F2E9] transition-colors cursor-pointer"
+            aria-label="Scroll gallery left"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleManualStep('next')}
+            className="p-1.5 border border-[#C5A36B]/40 text-[#35151F] hover:bg-[#35151F] hover:text-[#F7F2E9] transition-colors cursor-pointer"
+            aria-label="Scroll gallery right"
+          >
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={scrollRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        className="flex flex-nowrap items-stretch gap-3 sm:gap-4 overflow-x-auto no-scrollbar select-none cursor-grab active:cursor-grabbing"
+      >
+        {images.map((img, idx) => {
+          const isSelected = activeIndex === idx
+          return (
+            <button
+              key={`${experienceId}-gallery-${idx}`}
+              type="button"
+              onClick={() => {
+                if (dragRef.current.moved) return
+                onSelectIndex(idx)
+              }}
+              className={`group/thumb relative shrink-0 w-36 sm:w-44 md:w-48 aspect-[4/3] overflow-hidden bg-[#EBE2D3] cursor-pointer transition-all duration-300 ${
+                isSelected
+                  ? 'ring-2 ring-inset ring-[#C5A36B]'
+                  : 'ring-1 ring-inset ring-[#35151F]/10 hover:ring-[#C5A36B]/70'
+              }`}
+              aria-label={img.alt}
+            >
+              <img
+                src={img.src}
+                alt={img.alt}
+                draggable={false}
+                className={`w-full h-full object-cover ${objectPosition} transition-transform duration-500 ease-out group-hover/thumb:scale-105`}
+              />
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+const DIRECTION_SEQUENCE = ['from-right', 'from-left', 'from-bottom', 'from-top']
+
+const DIRECTION_CLASSES = {
+  'from-right': {
+    outgoing: 'animate-dir-out-left',
+    incoming: 'animate-dir-in-right',
+  },
+  'from-left': {
+    outgoing: 'animate-dir-out-right',
+    incoming: 'animate-dir-in-left',
+  },
+  'from-bottom': {
+    outgoing: 'animate-dir-out-top',
+    incoming: 'animate-dir-in-bottom',
+  },
+  'from-top': {
+    outgoing: 'animate-dir-out-bottom',
+    incoming: 'animate-dir-in-top',
+  },
+}
+
 export default function CelebrationExperiences() {
+  const sectionRef = useRef(null)
   const [selectedExperience, setSelectedExperience] = useState(null)
+  const [carouselState, setCarouselState] = useState({
+    experienceId: null,
+    currentIndex: 0,
+    outgoingIndex: null,
+    moveDirection: 'from-right',
+    autoStep: 0,
+    transitionId: 0,
+    isTransitioning: false,
+    resetNonce: 0,
+  })
+
+  const modalSlides = useMemo(
+    () => getExperienceSlides(selectedExperience),
+    [selectedExperience]
+  )
+  const slideCount = modalSlides.length
+  const isCurrentExperience =
+    Boolean(selectedExperience) && carouselState.experienceId === selectedExperience.id
+
+  const activeSlideIndex =
+    isCurrentExperience && slideCount > 0 ? carouselState.currentIndex % slideCount : 0
+  const outgoingSlideIndex =
+    isCurrentExperience &&
+    carouselState.isTransitioning &&
+    carouselState.outgoingIndex !== null &&
+    slideCount > 0
+      ? carouselState.outgoingIndex % slideCount
+      : null
+  const moveDirection = isCurrentExperience ? carouselState.moveDirection : 'from-right'
+  const directionClass = DIRECTION_CLASSES[moveDirection] || DIRECTION_CLASSES['from-right']
+  const isTransitioning = isCurrentExperience && carouselState.isTransitioning
+  const transitionId = isCurrentExperience ? carouselState.transitionId : 0
+
+  const currentSlide = modalSlides[activeSlideIndex] || modalSlides[0] || null
+  const outgoingSlide = outgoingSlideIndex !== null ? modalSlides[outgoingSlideIndex] : null
+
+  const openExperience = useCallback((experience) => {
+    setSelectedExperience(experience)
+    setCarouselState((prev) => ({
+      experienceId: experience.id,
+      currentIndex: 0,
+      outgoingIndex: null,
+      moveDirection: 'from-right',
+      autoStep: 0,
+      transitionId: prev.transitionId + 1,
+      isTransitioning: false,
+      resetNonce: prev.resetNonce + 1,
+    }))
+  }, [])
+
+  const finishTransition = useCallback((completedTransitionId) => {
+    setCarouselState((prev) => {
+      if (!prev.isTransitioning || prev.transitionId !== completedTransitionId) {
+        return prev
+      }
+      return {
+        ...prev,
+        outgoingIndex: null,
+        isTransitioning: false,
+      }
+    })
+  }, [])
+
+  const triggerSlide = useCallback(
+    (targetIndex, forcedDirection = null) => {
+      if (!selectedExperience || slideCount <= 1) return
+      const normalizedTarget = ((targetIndex % slideCount) + slideCount) % slideCount
+      setCarouselState((prev) => {
+        const prevExpId = prev.experienceId === selectedExperience.id
+        const currentIdx = prevExpId ? prev.currentIndex % slideCount : 0
+        if (normalizedTarget === currentIdx) {
+          return {
+            ...prev,
+            resetNonce: prev.resetNonce + 1,
+          }
+        }
+        const currentStep = prevExpId ? prev.autoStep : 0
+        const computedDirection =
+          forcedDirection !== null
+            ? forcedDirection
+            : DIRECTION_SEQUENCE[currentStep % DIRECTION_SEQUENCE.length]
+        return {
+          experienceId: selectedExperience.id,
+          currentIndex: normalizedTarget,
+          outgoingIndex: currentIdx,
+          moveDirection: computedDirection,
+          autoStep: currentStep + 1,
+          transitionId: prev.transitionId + 1,
+          isTransitioning: true,
+          resetNonce: prev.resetNonce + 1,
+        }
+      })
+    },
+    [selectedExperience, slideCount]
+  )
+
+  const handleSelectSlide = useCallback(
+    (idx) => {
+      triggerSlide(idx)
+    },
+    [triggerSlide]
+  )
+
+  const handleStepSlide = useCallback(
+    (dir) => {
+      const nextIdx = dir === 'next' ? activeSlideIndex + 1 : activeSlideIndex - 1
+      triggerSlide(nextIdx, dir === 'next' ? 'from-right' : 'from-left')
+    },
+    [activeSlideIndex, triggerSlide]
+  )
+
+  const selectedId = selectedExperience?.id || null
+
+  // Safety timeout to finalize 500ms transition if tab is backgrounded
+  useEffect(() => {
+    if (!isTransitioning) return undefined
+    const activeId = transitionId
+    const fallbackTimer = setTimeout(() => {
+      finishTransition(activeId)
+    }, 540)
+    return () => clearTimeout(fallbackTimer)
+  }, [isTransitioning, transitionId, finishTransition])
+
+  // Preload and decode all slides for this experience
+  useEffect(() => {
+    if (!selectedId || slideCount <= 1) return
+    modalSlides.forEach((slide) => {
+      if (!slide?.src) return
+      const preloader = new window.Image()
+      preloader.src = slide.src
+      if (typeof preloader.decode === 'function') {
+        preloader.decode().catch(() => {})
+      }
+    })
+  }, [selectedId, slideCount, modalSlides])
+
+  // Fast 800ms interval cycling: RIGHT->LEFT, LEFT->RIGHT, BOTTOM->TOP, TOP->BOTTOM
+  useEffect(() => {
+    if (!selectedId || slideCount <= 1) return undefined
+
+    const timerId = setInterval(() => {
+      setCarouselState((prev) => {
+        if (prev.experienceId !== selectedId || prev.isTransitioning) {
+          return prev
+        }
+        const currentIdx = prev.currentIndex % slideCount
+        const nextIdx = (currentIdx + 1) % slideCount
+        const nextDirection = DIRECTION_SEQUENCE[prev.autoStep % DIRECTION_SEQUENCE.length]
+        return {
+          ...prev,
+          currentIndex: nextIdx,
+          outgoingIndex: currentIdx,
+          moveDirection: nextDirection,
+          autoStep: prev.autoStep + 1,
+          transitionId: prev.transitionId + 1,
+          isTransitioning: true,
+        }
+      })
+    }, 800)
+
+    return () => clearInterval(timerId)
+  }, [selectedId, slideCount, carouselState.resetNonce])
 
   const handleKeyDown = useCallback(
     (e) => {
@@ -236,14 +614,14 @@ export default function CelebrationExperiences() {
       if (e.key === 'Escape') {
         setSelectedExperience(null)
       } else if (e.key === 'ArrowRight') {
-        setSelectedExperience(EXPERIENCES_DATA[(currentIdx + 1) % EXPERIENCES_DATA.length])
+        openExperience(EXPERIENCES_DATA[(currentIdx + 1) % EXPERIENCES_DATA.length])
       } else if (e.key === 'ArrowLeft') {
-        setSelectedExperience(
+        openExperience(
           EXPERIENCES_DATA[(currentIdx - 1 + EXPERIENCES_DATA.length) % EXPERIENCES_DATA.length]
         )
       }
     },
-    [selectedExperience]
+    [selectedExperience, openExperience]
   )
 
   useEffect(() => {
@@ -254,13 +632,74 @@ export default function CelebrationExperiences() {
   useEffect(() => {
     if (selectedExperience) {
       document.body.style.overflow = 'hidden'
+      window.__lenis?.stop()
     } else {
       document.body.style.overflow = 'unset'
+      window.__lenis?.start()
     }
     return () => {
       document.body.style.overflow = 'unset'
+      window.__lenis?.start()
     }
   }, [selectedExperience])
+
+  // GSAP ScrollTrigger scrubbed image parallax/scale + staggered text reveals
+  useEffect(() => {
+    const sectionEl = sectionRef.current
+    if (!sectionEl) return undefined
+
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        const imageWraps = gsap.utils.toArray('[data-gsap-image-wrap]', sectionEl)
+        imageWraps.forEach((wrap) => {
+          const img = wrap.querySelector('[data-gsap-image]')
+          if (!img) return
+          gsap.fromTo(
+            img,
+            { scale: 1.12, yPercent: -4 },
+            {
+              scale: 1,
+              yPercent: 4,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: wrap,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.75,
+                refreshPriority: 3,
+                invalidateOnRefresh: true,
+              },
+            }
+          )
+        })
+
+        const textBlocks = gsap.utils.toArray('[data-gsap-text]', sectionEl)
+        textBlocks.forEach((block) => {
+          const items = block.querySelectorAll('[data-gsap-stagger]')
+          if (!items.length) return
+          gsap.from(items, {
+            y: 22,
+            opacity: 0,
+            duration: 0.75,
+            stagger: 0.09,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: block,
+              start: 'top 86%',
+              once: true,
+              refreshPriority: 3,
+            },
+          })
+        })
+      }, sectionRef)
+
+      return () => ctx.revert()
+    })
+
+    return () => mm.revert()
+  }, [])
 
   const stepExperience = (dir) => {
     if (!selectedExperience) return
@@ -269,13 +708,14 @@ export default function CelebrationExperiences() {
       dir === 'next'
         ? (idx + 1) % EXPERIENCES_DATA.length
         : (idx - 1 + EXPERIENCES_DATA.length) % EXPERIENCES_DATA.length
-    setSelectedExperience(EXPERIENCES_DATA[nextIdx])
+    openExperience(EXPERIENCES_DATA[nextIdx])
   }
 
   return (
     <section
+      ref={sectionRef}
       id="experiences"
-      className="bg-[#F7F2E9] text-[#241A19] pt-24 sm:pt-32 lg:pt-36 overflow-x-hidden relative"
+      className="bg-[#F7F2E9] text-[#241A19] pt-24 sm:pt-32 lg:pt-36 overflow-x-clip relative"
     >
       <Container>
         {/* =========================================================
@@ -321,7 +761,7 @@ export default function CelebrationExperiences() {
               alt={featuredWedding.title}
               aspectClass="aspect-[4/3] sm:aspect-[16/10]"
               objectPosition={featuredWedding.objectPosition}
-              onClick={() => setSelectedExperience(featuredWedding)}
+              onClick={() => openExperience(featuredWedding)}
             />
           </div>
 
@@ -343,7 +783,7 @@ export default function CelebrationExperiences() {
 
             <button
               type="button"
-              onClick={() => setSelectedExperience(featuredWedding)}
+              onClick={() => openExperience(featuredWedding)}
               className="group/btn inline-flex items-center gap-3.5 font-sans text-xs uppercase tracking-[0.22em] text-[#35151F] font-semibold pb-2 border-b border-[#C5A36B] hover:border-[#35151F] transition-colors cursor-pointer"
             >
               <span>Explore Experience</span>
@@ -371,11 +811,11 @@ export default function CelebrationExperiences() {
                 alt={engagementItem.title}
                 aspectClass="aspect-[4/4.5]"
                 objectPosition={engagementItem.objectPosition}
-                onClick={() => setSelectedExperience(engagementItem)}
+                onClick={() => openExperience(engagementItem)}
               />
               <EditorialTextBlock
                 item={engagementItem}
-                onExplore={setSelectedExperience}
+                onExplore={openExperience}
                 className="mt-7"
               />
             </motion.article>
@@ -393,11 +833,11 @@ export default function CelebrationExperiences() {
                 alt={sangeetItem.title}
                 aspectClass="aspect-[16/10]"
                 objectPosition={sangeetItem.objectPosition}
-                onClick={() => setSelectedExperience(sangeetItem)}
+                onClick={() => openExperience(sangeetItem)}
               />
               <EditorialTextBlock
                 item={sangeetItem}
-                onExplore={setSelectedExperience}
+                onExplore={openExperience}
                 className="mt-8 lg:max-w-lg"
               />
             </motion.article>
@@ -412,7 +852,7 @@ export default function CelebrationExperiences() {
             className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center"
           >
             <div className="lg:col-span-4 order-2 lg:order-1">
-              <EditorialTextBlock item={receptionItem} onExplore={setSelectedExperience} />
+              <EditorialTextBlock item={receptionItem} onExplore={openExperience} />
             </div>
             <div className="lg:col-span-8 order-1 lg:order-2">
               <EditorialImage
@@ -420,7 +860,7 @@ export default function CelebrationExperiences() {
                 alt={receptionItem.title}
                 aspectClass="aspect-[4/3] sm:aspect-[16/10]"
                 objectPosition={receptionItem.objectPosition}
-                onClick={() => setSelectedExperience(receptionItem)}
+                onClick={() => openExperience(receptionItem)}
               />
             </div>
           </motion.article>
@@ -440,11 +880,11 @@ export default function CelebrationExperiences() {
                 alt={birthdayItem.title}
                 aspectClass="aspect-[16/11]"
                 objectPosition={birthdayItem.objectPosition}
-                onClick={() => setSelectedExperience(birthdayItem)}
+                onClick={() => openExperience(birthdayItem)}
               />
               <EditorialTextBlock
                 item={birthdayItem}
-                onExplore={setSelectedExperience}
+                onExplore={openExperience}
                 className="mt-8 lg:max-w-lg"
               />
             </motion.article>
@@ -462,11 +902,11 @@ export default function CelebrationExperiences() {
                 alt={anniversaryItem.title}
                 aspectClass="aspect-[5/4]"
                 objectPosition={anniversaryItem.objectPosition}
-                onClick={() => setSelectedExperience(anniversaryItem)}
+                onClick={() => openExperience(anniversaryItem)}
               />
               <EditorialTextBlock
                 item={anniversaryItem}
-                onExplore={setSelectedExperience}
+                onExplore={openExperience}
                 className="mt-7"
               />
             </motion.article>
@@ -487,11 +927,11 @@ export default function CelebrationExperiences() {
                 alt={babyShowerItem.title}
                 aspectClass="aspect-square"
                 objectPosition={babyShowerItem.objectPosition}
-                onClick={() => setSelectedExperience(babyShowerItem)}
+                onClick={() => openExperience(babyShowerItem)}
               />
               <EditorialTextBlock
                 item={babyShowerItem}
-                onExplore={setSelectedExperience}
+                onExplore={openExperience}
                 className="mt-7"
               />
             </motion.article>
@@ -510,11 +950,11 @@ export default function CelebrationExperiences() {
                   alt={traditionalItem.title}
                   aspectClass="aspect-[4/5]"
                   objectPosition={traditionalItem.objectPosition}
-                  onClick={() => setSelectedExperience(traditionalItem)}
+                  onClick={() => openExperience(traditionalItem)}
                 />
               </div>
               <div className="lg:col-span-5">
-                <EditorialTextBlock item={traditionalItem} onExplore={setSelectedExperience} />
+                <EditorialTextBlock item={traditionalItem} onExplore={openExperience} />
               </div>
             </motion.article>
           </div>
@@ -588,6 +1028,7 @@ export default function CelebrationExperiences() {
             />
 
             <motion.div
+              data-lenis-prevent
               initial={{ opacity: 0, y: 20, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.98 }}
@@ -637,42 +1078,119 @@ export default function CelebrationExperiences() {
               {/* Modal Content */}
               <div className="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 {/* Photographs */}
-                <div className="lg:col-span-7 space-y-4">
-                  <div className="aspect-[4/3] overflow-hidden bg-[#EBE2D3]">
-                    <img
-                      src={selectedExperience.image}
-                      alt={selectedExperience.title}
-                      className={`w-full h-full object-cover ${selectedExperience.objectPosition}`}
-                    />
-                  </div>
-                  {selectedExperience.secondaryImage && (
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="aspect-[4/3] overflow-hidden bg-[#EBE2D3]">
+                <div className="lg:col-span-7 space-y-4 min-w-0">
+                  <div className="group/mainview relative aspect-[4/3] overflow-hidden bg-[#1A080D]">
+                    {/* Outgoing Slide Layer */}
+                    {isTransitioning && outgoingSlide && (
+                      <div
+                        key={`outgoing-${transitionId}`}
+                        className={`absolute inset-0 z-10 overflow-hidden pointer-events-none will-change-transform ${directionClass.outgoing}`}
+                      >
                         <img
-                          src={selectedExperience.secondaryImage}
-                          alt={`${selectedExperience.title} detail`}
-                          className="w-full h-full object-cover"
+                          src={outgoingSlide.src}
+                          alt={outgoingSlide.alt}
+                          draggable={false}
+                          className={`w-full h-full object-cover will-change-transform animate-slide-zoom-out ${selectedExperience.objectPosition}`}
                         />
                       </div>
-                      {selectedExperience.extraImage ? (
+                    )}
+
+                    {/* Incoming / Current Slide Layer */}
+                    {currentSlide && (
+                      <div
+                        key={`slide-${selectedExperience.id}-${activeSlideIndex}`}
+                        onAnimationEnd={(e) => {
+                          if (e.target === e.currentTarget && isTransitioning) {
+                            finishTransition(transitionId)
+                          }
+                        }}
+                        className={`absolute inset-0 z-20 overflow-hidden will-change-transform ${
+                          isTransitioning ? directionClass.incoming : ''
+                        }`}
+                      >
+                        <img
+                          src={currentSlide.src}
+                          alt={currentSlide.alt}
+                          draggable={false}
+                          className={`w-full h-full object-cover will-change-transform ${
+                            isTransitioning ? 'animate-slide-zoom-in' : 'scale-[1.03]'
+                          } ${selectedExperience.objectPosition}`}
+                        />
+                      </div>
+                    )}
+
+                    <div className="pointer-events-none absolute inset-0 z-30 ring-1 ring-inset ring-[#35151F]/15" />
+
+                    {/* Fixed MAIN VIEW Label */}
+                    <button
+                      type="button"
+                      onClick={() => handleSelectSlide(0)}
+                      className="absolute top-3 right-3 z-40 px-3 py-1.5 bg-[#1A080D]/80 hover:bg-[#35151F] text-[#F7F2E9] border border-[#C5A36B]/50 font-sans text-[10px] uppercase tracking-[0.18em] transition-colors cursor-pointer"
+                    >
+                      Main View
+                    </button>
+
+                    {/* Previous / Next Controls */}
+                    {slideCount > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleStepSlide('prev')}
+                          className="absolute left-3 top-1/2 -translate-y-1/2 z-40 p-2 bg-[#1A080D]/70 hover:bg-[#35151F] text-[#F7F2E9] border border-[#C5A36B]/45 opacity-85 sm:opacity-0 sm:group-hover/mainview:opacity-100 focus:opacity-100 transition-opacity duration-300 cursor-pointer"
+                          aria-label="Previous main image"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStepSlide('next')}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 z-40 p-2 bg-[#1A080D]/70 hover:bg-[#35151F] text-[#F7F2E9] border border-[#C5A36B]/45 opacity-85 sm:opacity-0 sm:group-hover/mainview:opacity-100 focus:opacity-100 transition-opacity duration-300 cursor-pointer"
+                          aria-label="Next main image"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  {selectedExperience.gallery?.length > 0 ? (
+                    <ExperienceGalleryStrip
+                      experienceId={selectedExperience.id}
+                      images={modalSlides}
+                      activeIndex={activeSlideIndex}
+                      onSelectIndex={handleSelectSlide}
+                      objectPosition={selectedExperience.objectPosition}
+                    />
+                  ) : (
+                    selectedExperience.secondaryImage && (
+                      <div className="grid grid-cols-2 gap-4">
                         <div className="aspect-[4/3] overflow-hidden bg-[#EBE2D3]">
                           <img
-                            src={selectedExperience.extraImage}
-                            alt={`${selectedExperience.title} sanctum`}
+                            src={selectedExperience.secondaryImage}
+                            alt={`${selectedExperience.title} detail`}
                             className="w-full h-full object-cover"
                           />
                         </div>
-                      ) : (
-                        <div className="bg-[#35151F] text-[#F7F2E9] p-5 flex flex-col justify-center">
-                          <span className="font-sans text-[10px] uppercase tracking-[0.2em] text-[#C5A36B] mb-2">
-                            Brahma Craftsmanship
-                          </span>
-                          <p className="font-serif text-lg leading-snug">
-                            Handcrafted in Rayagada &amp; executed across Odisha.
-                          </p>
-                        </div>
-                      )}
-                    </div>
+                        {selectedExperience.extraImage ? (
+                          <div className="aspect-[4/3] overflow-hidden bg-[#EBE2D3]">
+                            <img
+                              src={selectedExperience.extraImage}
+                              alt={`${selectedExperience.title} sanctum`}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        ) : (
+                          <div className="bg-[#35151F] text-[#F7F2E9] p-5 flex flex-col justify-center">
+                            <span className="font-sans text-[10px] uppercase tracking-[0.2em] text-[#C5A36B] mb-2">
+                              Brahma Craftsmanship
+                            </span>
+                            <p className="font-serif text-lg leading-snug">
+                              Handcrafted in Rayagada &amp; executed across Odisha.
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )
                   )}
                 </div>
 
