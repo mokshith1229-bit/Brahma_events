@@ -18,6 +18,7 @@ import {
   Compass,
 } from 'lucide-react'
 import Container from '../common/Container'
+import { BRAND_INFO } from '../../config/brand'
 import { SALON_EXHIBITS } from '../../data/legacyArchive'
 import {
   clamp,
@@ -1138,7 +1139,7 @@ export default function LegacyWall() {
 
                   <div className="pt-3">
                     <a
-                      href={`https://wa.me/919437000000?text=${encodeURIComponent(
+                      href={`https://wa.me/${BRAND_INFO.contact.whatsapp}?text=${encodeURIComponent(
                         `Hello Brahma Events, I am exploring your Heritage Salon Archive and was captivated by Exhibit #${selectedExhibit.id}: "${selectedExhibit.title}" (${selectedExhibit.year}). I would like to consult with your design atelier about creating a celebration inspired by this craftsmanship.`
                       )}`}
                       target="_blank"

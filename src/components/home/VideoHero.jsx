@@ -141,14 +141,6 @@ export default function VideoHero({
           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col items-center"
         >
-          {/* Royal Crest / Eyebrow */}
-          <div className="inline-flex items-center space-x-2.5 px-4 py-1.5 border border-gold-500/40 bg-burgundy-950/80 backdrop-blur-md mb-8 shadow-lg">
-            <Crown className="w-3.5 h-3.5 text-gold-400" />
-            <span className="font-royal text-[10px] sm:text-[11px] uppercase tracking-royal text-gold-200">
-              Brahma Events &bull; Rayagada, Odisha
-            </span>
-          </div>
-
           {/* Headline */}
           <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-normal leading-[1.12] sm:leading-[1.08] tracking-tight text-ivory-50 max-w-4xl drop-shadow-lg mb-6">
             &ldquo;Some celebrations become memories. <br className="hidden sm:inline" />
@@ -162,10 +154,13 @@ export default function VideoHero({
             <div className="h-px flex-1 bg-gradient-to-l from-transparent to-gold-500/80" />
           </div>
 
-          {/* Supporting Text */}
-          <p className="font-sans text-sm sm:text-base md:text-lg text-ivory-200/90 font-light tracking-wide max-w-2xl leading-relaxed my-6">
-            Creating extraordinary celebrations for over two decades.
-          </p>
+          {/* Royal Crest / Location */}
+          <div className="inline-flex items-center space-x-2.5 px-4 py-1.5 border border-gold-500/40 bg-burgundy-950/80 backdrop-blur-md my-6 shadow-lg">
+            <Crown className="w-3.5 h-3.5 text-gold-400" />
+            <span className="font-royal text-[10px] sm:text-[11px] uppercase tracking-royal text-gold-200">
+              Brahma Events &bull; Rayagada, Odisha
+            </span>
+          </div>
 
           {/* Minimal Explore Our Story CTA */}
           <div className="mt-4 flex flex-col sm:flex-row items-center gap-4">
@@ -187,25 +182,6 @@ export default function VideoHero({
           </div>
         </motion.div>
       </div>
-
-      {/* Subtle Scroll Indicator */}
-      <a
-        href="#about"
-        onClick={handleScrollToStory}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center space-y-2 text-gold-400/80 hover:text-gold-200 transition-colors group cursor-pointer"
-        aria-label="Scroll to About Brahma Events"
-      >
-        <span className="font-royal text-[9px] uppercase tracking-royal select-none">
-          Discover
-        </span>
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-          className="w-5 h-8 border border-gold-500/40 rounded-full flex items-start justify-center p-1"
-        >
-          <div className="w-1 h-2 bg-gold-400 rounded-full" />
-        </motion.div>
-      </a>
 
       {/* Bottom ambient gold hairline */}
       <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold-500/35 to-transparent z-10" />

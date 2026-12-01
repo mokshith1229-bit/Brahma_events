@@ -7,7 +7,6 @@ import Container from '../common/Container'
 gsap.registerPlugin(ScrollTrigger)
 
 import imgStoryMain from '../../assets/images/legacy/exhibit-01-royal-stage.jpg'
-import imgStoryAccent from '../../assets/images/legacy/exhibit-05-pichwai-mandap.jpg'
 import imgPillar01 from '../../assets/images/experiences/01-royal-weddings.jpeg'
 import imgPillar02 from '../../assets/images/experiences/02-engagements.jpeg'
 import imgPillar03 from '../../assets/images/experiences/03-sangeet-evenings.jpeg'
@@ -162,7 +161,7 @@ export default function AboutShowcase({ standalone = false }) {
               className="lg:col-span-6 space-y-6 font-sans text-sm sm:text-[15px] text-[#F7F2E9]/85 font-light leading-[1.85]"
             >
               <p>
-                Established in <strong className="font-medium text-[#C5A36B]">February 2012</strong> in{' '}
+                Established in <strong className="font-medium text-[#C5A36B]">February 2010</strong> in{' '}
                 <strong className="font-medium text-[#F7F2E9]">Rayagada, Odisha</strong>, Brahma Events is a
                 full-service event management, decoration and tent-house company dedicated to making
                 every occasion special.
@@ -235,29 +234,6 @@ export default function AboutShowcase({ standalone = false }) {
                   className="w-full h-full object-cover object-center will-change-transform transition-transform duration-700 ease-out hover:scale-[1.03]"
                 />
                 <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-[#C5A36B]/25" />
-              </div>
-
-              <div className="grid grid-cols-12 gap-6 items-center">
-                <div className="col-span-5 sm:col-span-5 overflow-hidden aspect-square bg-[#241A19]">
-                  <img
-                    data-about-img
-                    src={imgStoryAccent}
-                    alt="Sacred Pichwai mandap craftsmanship by Brahma Events"
-                    loading="lazy"
-                    className="w-full h-full object-cover object-center will-change-transform transition-transform duration-700 ease-out hover:scale-[1.04]"
-                  />
-                </div>
-                <div className="col-span-7 sm:col-span-7 bg-[#421724] p-6 sm:p-8 border border-[#C5A36B]/25 flex flex-col justify-center">
-                  <span className="font-sans text-[10px] uppercase tracking-[0.24em] text-[#C5A36B] mb-2">
-                    Established
-                  </span>
-                  <p className="font-serif text-3xl sm:text-4xl text-[#F7F2E9] mb-2">
-                    February 2012
-                  </p>
-                  <p className="font-sans text-xs text-[#F7F2E9]/75 font-light leading-relaxed">
-                    Serving celebrations across Rayagada and neighbouring districts of Odisha.
-                  </p>
-                </div>
               </div>
             </motion.div>
           </div>

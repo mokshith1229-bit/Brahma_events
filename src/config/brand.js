@@ -23,15 +23,15 @@ export const BRAND_INFO = {
     coverage: 'Rayagada, Koraput, Jeypore, Berhampur, Visakhapatnam & Odisha statewide',
   },
   contact: {
-    phone: '+91 94370 28456',
-    whatsapp: '919437028456',
+    phone: '+91 82606 59597',
+    whatsapp: '918260659597',
     email: 'curations@brahmaevents.com',
     hours: '10:00 AM – 8:30 PM (Daily)',
   },
   socials: {
     instagram: 'https://instagram.com',
     facebook: 'https://facebook.com',
-    whatsapp: 'https://wa.me/919437028456?text=Namaste%20Brahma%20Events,%20I%20would%20like%20to%20inquire%20about%20curating%20an%20event.',
+    whatsapp: 'https://wa.me/918260659597?text=Namaste%20Brahma%20Events,%20I%20would%20like%20to%20inquire%20about%20curating%20an%20event.',
   },
   navLinks: [
     { label: 'Home', href: '#hero' },
@@ -39,7 +39,7 @@ export const BRAND_INFO = {
     { label: 'Experiences', href: '#experiences' },
     { label: 'Artistry', href: '#artistry' },
     { label: 'Gallery', href: '#gallery' },
-    { label: 'Rentals', href: '#rentals' },
+    { label: 'Services', href: '#rentals' },
     { label: 'Legacy', href: '#legacy' },
     { label: 'Contact', href: '#contact' },
   ],

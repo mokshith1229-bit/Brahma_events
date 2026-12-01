@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Menu, X, Phone, Crown } from 'lucide-react'
 import BRAND_INFO from '../../config/brand'
-import Button from '../common/Button'
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
@@ -14,6 +13,7 @@ export default function Navbar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40)
     }
+    handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
@@ -42,15 +42,24 @@ export default function Navbar() {
   }
 
   const primaryNavLinks = BRAND_INFO.navLinks.filter((link) => link.href !== '#contact')
+  const showNavbarBg = scrolled || isOpen
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? 'bg-burgundy-950/95 backdrop-blur-md py-3.5 border-b border-gold-500/25 shadow-2xl'
-          : 'bg-burgundy-950/75 backdrop-blur-sm py-5 border-b border-gold-500/15'
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 ease-out ${
+        showNavbarBg
+          ? 'py-3.5 border-b border-gold-500/25 shadow-2xl'
+          : 'py-5 border-b border-transparent shadow-none'
       }`}
     >
+      {/* Fade-in burgundy backdrop once user scrolls past top of page */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 -z-10 bg-burgundy-950/95 backdrop-blur-md transition-opacity duration-700 ease-out ${
+          showNavbarBg ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 flex items-center justify-between gap-3 xl:gap-6">
         {/* Brahma Events Wordmark */}
         <a
@@ -58,7 +67,13 @@ export default function Navbar() {
           onClick={(e) => handleNavClick(e, '#hero')}
           className="flex items-center gap-2.5 xl:gap-3.5 group cursor-pointer shrink-0"
         >
-          <div className="w-9 h-9 xl:w-10 xl:h-10 border border-gold-500/50 flex items-center justify-center bg-burgundy-900 group-hover:border-gold-400 group-hover:bg-burgundy-800 transition-all duration-300 shrink-0">
+          <div
+            className={`w-9 h-9 xl:w-10 xl:h-10 border flex items-center justify-center group-hover:border-gold-400 group-hover:bg-burgundy-800 transition-all duration-700 shrink-0 ${
+              showNavbarBg
+                ? 'border-gold-500/50 bg-burgundy-900'
+                : 'border-gold-400/60 bg-transparent'
+            }`}
+          >
             <span className="font-royal text-gold-300 text-base xl:text-lg font-bold group-hover:text-gold-100">B</span>
           </div>
           <div className="flex flex-col">
@@ -86,9 +101,9 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* Tablet & Desktop Contact + Enquire Now */}
-        <div className="hidden md:flex items-center ml-auto lg:ml-0 gap-3.5 xl:gap-7 shrink-0 lg:border-l lg:border-gold-500/20 lg:pl-3.5 xl:pl-7">
-          <div className="flex items-center gap-2.5 xl:gap-3.5 whitespace-nowrap shrink-0">
+        {/* Tablet & Desktop Contact */}
+        <div className="hidden md:flex items-center ml-auto lg:ml-0 shrink-0 lg:border-l lg:border-gold-500/20 lg:pl-3.5 xl:pl-7">
+          <div className="flex items-center gap-3 xl:gap-5 whitespace-nowrap shrink-0">
             <a
               href="#contact"
               onClick={(e) => handleNavClick(e, '#contact')}
@@ -107,15 +122,6 @@ export default function Navbar() {
               </span>
             </a>
           </div>
-          <Button
-            href="#contact"
-            onClick={(e) => handleNavClick(e, '#contact')}
-            size="sm"
-            variant="gold"
-            className="whitespace-nowrap shrink-0 !px-3.5 xl:!px-5 !py-2 xl:!py-2.5 !text-[10px] xl:!text-xs !tracking-[0.14em] xl:!tracking-widest"
-          >
-            Enquire Now
-          </Button>
         </div>
 
         {/* Mobile Menu Button */}
@@ -149,8 +155,8 @@ export default function Navbar() {
               </a>
             ))}
 
-            <div className="md:hidden pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="flex items-center justify-between sm:justify-start gap-4 whitespace-nowrap">
+            <div className="md:hidden pt-4 flex items-center justify-between gap-4">
+              <div className="w-full flex items-center justify-between gap-4 whitespace-nowrap">
                 <a
                   href="#contact"
                   onClick={(e) => handleNavClick(e, '#contact')}
@@ -166,16 +172,6 @@ export default function Navbar() {
                   <span className="whitespace-nowrap">{BRAND_INFO.contact.phone}</span>
                 </a>
               </div>
-
-              <Button
-                href="#contact"
-                onClick={(e) => handleNavClick(e, '#contact')}
-                size="md"
-                variant="gold"
-                className="w-full sm:w-auto sm:ml-auto text-center justify-center whitespace-nowrap shrink-0"
-              >
-                Enquire Now
-              </Button>
             </div>
           </nav>
         </div>
