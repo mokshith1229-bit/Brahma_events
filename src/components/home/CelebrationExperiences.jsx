@@ -9,7 +9,7 @@ import BRAND_INFO from '../../config/brand'
 gsap.registerPlugin(ScrollTrigger)
 
 // Real Brahma Events photographs from local assets
-import imgWeddings from '../../assets/images/experiences/01-royal-weddings.jpeg'
+import imgGrandReceptionCover from '../../assets/images/experiences/grand-receptions/reception-02.jpg'
 import imgEngagementMain from '../../assets/images/experiences/engagements/engagement-main.jpg'
 import imgEngagement01 from '../../assets/images/experiences/engagements/engagement-01.jpg'
 import imgEngagement02 from '../../assets/images/experiences/engagements/engagement-02.jpg'
@@ -31,14 +31,52 @@ import imgSangeet05 from '../../assets/images/experiences/sangeet/sangeet-05.jpg
 import imgSangeet06 from '../../assets/images/experiences/sangeet/sangeet-06.jpg'
 import imgSangeet07 from '../../assets/images/experiences/sangeet/sangeet-07.jpg'
 import imgReceptionNight from '../../assets/images/legacy/exhibit-01-royal-stage.jpg'
-import imgReceptionHall from '../../assets/images/experiences/04-grand-receptions.jpeg'
 import imgBirthdays from '../../assets/images/experiences/05-birthdays.jpeg'
 import imgAnniversaries from '../../assets/images/experiences/06-anniversaries.jpeg'
 import imgBabyShowers from '../../assets/images/experiences/07-baby-showers.jpeg'
 import imgTraditional from '../../assets/images/experiences/08-traditional-religious.jpeg'
-import imgMarigoldSanctum from '../../assets/images/legacy/exhibit-02-marigold-sanctum.jpg'
 import imgGoldenThrone from '../../assets/images/legacy/exhibit-04-golden-throne.jpg'
-import imgPichwaiMandap from '../../assets/images/legacy/exhibit-05-pichwai-mandap.jpg'
+
+const royalWeddingModules = import.meta.glob(
+  '../../assets/images/experiences/royal-weddings/*.jpg',
+  { eager: true, import: 'default' }
+)
+
+const grandReceptionModules = import.meta.glob(
+  '../../assets/images/experiences/grand-receptions/*.jpg',
+  { eager: true, import: 'default' }
+)
+
+const pujaPandalModules = import.meta.glob(
+  '../../assets/images/experiences/puja-pandals/*.jpg',
+  { eager: true, import: 'default' }
+)
+
+function buildGlobGallery(modules, altPrefix, excludeSuffix = null) {
+  return Object.entries(modules)
+    .filter(([path]) => !excludeSuffix || !path.endsWith(excludeSuffix))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, src], idx) => ({
+      src,
+      alt: `${altPrefix} ${idx + 1}`,
+    }))
+}
+
+const ROYAL_WEDDING_GALLERY = buildGlobGallery(
+  royalWeddingModules,
+  'Royal Wedding mandap, floral stage & chandelier production'
+)
+
+const GRAND_RECEPTION_GALLERY = buildGlobGallery(
+  grandReceptionModules,
+  'Grand Reception triple-arch floral stage & chandelier banquet production',
+  '/reception-02.jpg'
+)
+
+const PUJA_PANDAL_GALLERY = buildGlobGallery(
+  pujaPandalModules,
+  'Traditional Puja Pandal temple replica & Ganesh Puja sanctum'
+)
 
 const EXPERIENCES_DATA = [
   {
@@ -50,8 +88,8 @@ const EXPERIENCES_DATA = [
       'Architectural floral mandaps, crystal-lit bridal avenues, and sacred Vedic sanctuaries tailored for multi-generational family grandeur.',
     editorialNote:
       'For over twenty years, our wedding ateliers have transformed courtyards and heritage grounds into living palaces. From intricate arched floral canopies and suspended crystal chandeliers to serene Varmala platforms, every structural line honors sacred ritual while enveloping guests in quiet splendour.',
-    image: imgWeddings,
-    secondaryImage: imgReceptionNight,
+    image: imgReceptionNight,
+    gallery: ROYAL_WEDDING_GALLERY,
     objectPosition: 'object-center',
     details: [
       'Bespoke floral & carved timber mandap architecture',
@@ -64,7 +102,7 @@ const EXPERIENCES_DATA = [
     id: 'engagement-celebrations',
     number: '02',
     category: 'Chapter One',
-    title: 'Engagement Celebrations',
+    title: 'Haldi Celebrations',
     shortDesc:
       'Romantic twilight backdrops woven with marigolds, brass lanterns, and warm ambient light to herald a couple’s lifelong promise.',
     editorialNote:
@@ -127,8 +165,8 @@ const EXPERIENCES_DATA = [
       'Towering floral arches, sparkling evening chandeliers, and refined royal lounges crafted to welcome hundreds of honoured guests.',
     editorialNote:
       'Designed as the culminating evening of a wedding week, our grand receptions balance monumental scale with heartfelt warmth. Layered golden arches draped in dense white and pastel florals crown a refined sofa dais, bathed in gentle chandelier glow under the open night sky.',
-    image: imgReceptionNight,
-    secondaryImage: imgReceptionHall,
+    image: imgGrandReceptionCover,
+    gallery: GRAND_RECEPTION_GALLERY,
     objectPosition: 'object-center',
     details: [
       'Monumental triple-arched floral reception stages',
@@ -141,7 +179,7 @@ const EXPERIENCES_DATA = [
     id: 'birthday-celebrations',
     number: '05',
     category: 'Milestones Of Joy',
-    title: 'Birthday Celebrations',
+    title: 'Birthday Celebrations and Anniversaries',
     shortDesc:
       'Vibrant chromatic artistry, playful geometric backdrops, and sunlit floral pools that turn milestone birthdays into storybook gatherings.',
     editorialNote:
@@ -157,10 +195,10 @@ const EXPERIENCES_DATA = [
     ],
   },
   {
-    id: 'anniversaries',
+    id: 'Corporate events',
     number: '06',
     category: 'Enduring Grace',
-    title: 'Anniversaries',
+    title: 'Corporate events',
     shortDesc:
       'Sun-dappled garden pavilions veiled in cascades of jasmine and marigold—celebrating decades of companionship with timeless serenity.',
     editorialNote:
@@ -179,7 +217,7 @@ const EXPERIENCES_DATA = [
     id: 'baby-showers',
     number: '07',
     category: 'Auspicious Beginnings',
-    title: 'Baby Showers',
+    title: 'Special entry',
     shortDesc:
       'Soft ivory palettes, sage botanical textures, and serene white floral pools designed to bless new life in peaceful grace.',
     editorialNote:
@@ -198,14 +236,13 @@ const EXPERIENCES_DATA = [
     id: 'traditional-religious',
     number: '08',
     category: 'Sacred Heritage',
-    title: 'Traditional & Religious Celebrations',
+    title: 'Traditional puja pandals',
     shortDesc:
       'Devotional Ganesh Puja sanctums, deep temple marigolds, hanging brass bells, and sacred Pichwai artistry rooted in Odisha’s heritage.',
     editorialNote:
       'Reverence lies at the heart of Brahma Events. From iconic Ganesh Puja pandals and emerald-and-brass sanctums to hand-painted Pichwai backdrops and brass deepa stambhas, our craftsmen compose devotional spaces steeped in aroma, tradition, and quiet sanctity.',
     image: imgTraditional,
-    secondaryImage: imgPichwaiMandap,
-    extraImage: imgMarigoldSanctum,
+    gallery: PUJA_PANDAL_GALLERY,
     objectPosition: 'object-top',
     details: [
       'Rich emerald, vermilion & saffron marigold sanctums',
@@ -399,16 +436,16 @@ function ExperienceGalleryStrip({
                 if (dragRef.current.moved) return
                 onSelectIndex(idx)
               }}
-              className={`group/thumb relative shrink-0 w-36 sm:w-44 md:w-48 aspect-[4/3] overflow-hidden bg-[#EBE2D3] cursor-pointer transition-all duration-300 ${
-                isSelected
-                  ? 'ring-2 ring-inset ring-[#C5A36B]'
-                  : 'ring-1 ring-inset ring-[#35151F]/10 hover:ring-[#C5A36B]/70'
-              }`}
+              className={`group/thumb relative shrink-0 w-36 sm:w-44 md:w-48 aspect-[4/3] overflow-hidden bg-[#EBE2D3] cursor-pointer transition-all duration-300 ${isSelected
+                ? 'ring-2 ring-inset ring-[#C5A36B]'
+                : 'ring-1 ring-inset ring-[#35151F]/10 hover:ring-[#C5A36B]/70'
+                }`}
               aria-label={img.alt}
             >
               <img
                 src={img.src}
                 alt={img.alt}
+                loading="lazy"
                 draggable={false}
                 className={`w-full h-full object-cover ${objectPosition} transition-transform duration-500 ease-out group-hover/thumb:scale-105`}
               />
@@ -467,9 +504,9 @@ export default function CelebrationExperiences() {
     isCurrentExperience && slideCount > 0 ? carouselState.currentIndex % slideCount : 0
   const outgoingSlideIndex =
     isCurrentExperience &&
-    carouselState.isTransitioning &&
-    carouselState.outgoingIndex !== null &&
-    slideCount > 0
+      carouselState.isTransitioning &&
+      carouselState.outgoingIndex !== null &&
+      slideCount > 0
       ? carouselState.outgoingIndex % slideCount
       : null
   const moveDirection = isCurrentExperience ? carouselState.moveDirection : 'from-right'
@@ -575,7 +612,7 @@ export default function CelebrationExperiences() {
       const preloader = new window.Image()
       preloader.src = slide.src
       if (typeof preloader.decode === 'function') {
-        preloader.decode().catch(() => {})
+        preloader.decode().catch(() => { })
       }
     })
   }, [selectedId, slideCount, modalSlides])
@@ -858,7 +895,7 @@ export default function CelebrationExperiences() {
               <EditorialImage
                 src={receptionItem.image}
                 alt={receptionItem.title}
-                aspectClass="aspect-[4/3] sm:aspect-[16/10]"
+                aspectClass="aspect-[4/3] sm:aspect-[16/9]"
                 objectPosition={receptionItem.objectPosition}
                 onClick={() => openExperience(receptionItem)}
               />
@@ -1104,17 +1141,15 @@ export default function CelebrationExperiences() {
                             finishTransition(transitionId)
                           }
                         }}
-                        className={`absolute inset-0 z-20 overflow-hidden will-change-transform ${
-                          isTransitioning ? directionClass.incoming : ''
-                        }`}
+                        className={`absolute inset-0 z-20 overflow-hidden will-change-transform ${isTransitioning ? directionClass.incoming : ''
+                          }`}
                       >
                         <img
                           src={currentSlide.src}
                           alt={currentSlide.alt}
                           draggable={false}
-                          className={`w-full h-full object-cover will-change-transform ${
-                            isTransitioning ? 'animate-slide-zoom-in' : 'scale-[1.03]'
-                          } ${selectedExperience.objectPosition}`}
+                          className={`w-full h-full object-cover will-change-transform ${isTransitioning ? 'animate-slide-zoom-in' : 'scale-[1.03]'
+                            } ${selectedExperience.objectPosition}`}
                         />
                       </div>
                     )}
