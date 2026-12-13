@@ -48,10 +48,18 @@ export default function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 ease-out ${
         showNavbarBg
-          ? 'py-3.5 border-b border-gold-500/25 shadow-2xl'
-          : 'py-5 border-b border-transparent shadow-none'
+          ? 'py-3 sm:py-3.5 border-b border-gold-500/25 shadow-2xl'
+          : 'py-3.5 sm:py-5 border-b border-transparent shadow-none'
       }`}
     >
+      {/* Subtle top scrim over hero video when un-scrolled */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-burgundy-950/75 via-burgundy-950/25 to-transparent transition-opacity duration-500 ${
+          showNavbarBg ? 'opacity-0' : 'opacity-100'
+        }`}
+      />
+
       {/* Fade-in burgundy backdrop once user scrolls past top of page */}
       <div
         aria-hidden="true"

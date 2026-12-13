@@ -136,12 +136,12 @@ export default function VideoHero({
     <section
       ref={heroRef}
       id="hero"
-      className="relative min-h-screen w-full flex items-center justify-center bg-burgundy-950 text-ivory-100 overflow-hidden"
+      className="relative min-h-[100svh] sm:min-h-screen w-full flex items-end sm:items-center justify-center bg-burgundy-950 text-ivory-100 overflow-hidden"
     >
       {/* Background Media: Local Video Asset or Poster Fallback */}
       <div
         ref={heroMediaRef}
-        className="absolute inset-0 w-full h-full z-0 overflow-hidden will-change-transform"
+        className="pointer-events-none absolute inset-0 w-full h-full z-0 overflow-hidden will-change-transform"
       >
         {!allVideosFailed ? (
           playlist.map((src, idx) => (
@@ -159,7 +159,7 @@ export default function VideoHero({
               poster={idx === 0 ? posterSrc : undefined}
               onEnded={() => handleVideoEnded(idx)}
               onError={() => handleVideoError(idx)}
-              className={`absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.45] contrast-[1.08] transition-opacity duration-700 ${
+              className={`absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.72] sm:brightness-[0.58] contrast-[1.06] transition-opacity duration-700 ${
                 idx === activeIndex
                   ? 'opacity-100 z-[1]'
                   : 'opacity-0 z-0 pointer-events-none'
@@ -176,40 +176,41 @@ export default function VideoHero({
             <img
               src={posterSrc}
               alt="Brahma Events Cinematic Royal Palace Mandap"
-              className="w-full h-full object-cover object-center filter brightness-[0.42] contrast-[1.08]"
+              className="w-full h-full object-cover object-center filter brightness-[0.62] sm:brightness-[0.5] contrast-[1.06]"
             />
           </motion.div>
         )}
       </div>
 
-      {/* Subtle Dark Luxury Overlays for High Legibility */}
-      <div className="absolute inset-0 z-1 bg-gradient-to-t from-burgundy-950 via-burgundy-950/40 to-burgundy-950/70" />
-      <div className="absolute inset-0 z-1 bg-black/35" />
+      {/* Subtle Luxury Overlays: Keep upper video vivid on mobile, crisp scrim behind text */}
+      <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-t from-burgundy-950/95 via-burgundy-950/35 sm:via-burgundy-950/30 to-burgundy-950/50 sm:to-burgundy-950/60" />
+      <div className="pointer-events-none absolute inset-0 z-[1] bg-black/10 sm:bg-black/25" />
 
       {/* Central Content */}
       <div
         ref={heroContentRef}
-        className="relative z-10 max-w-5xl mx-auto px-6 sm:px-8 text-center flex flex-col items-center pt-20 pb-16 will-change-transform"
+        className="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 text-center flex flex-col items-center pt-24 pb-10 sm:pt-24 sm:pb-16 will-change-transform"
       >
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-col items-center"
+          className="flex flex-col items-center w-full"
         >
           {/* Headline */}
-          <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-normal leading-[1.12] sm:leading-[1.08] tracking-tight text-ivory-50 max-w-4xl drop-shadow-lg mb-6">
-            &ldquo;Some celebrations become memories. <br className="hidden sm:inline" />
+          <h1 className="font-serif text-[1.9rem] leading-[1.16] sm:text-5xl md:text-6xl lg:text-7xl font-normal sm:leading-[1.08] tracking-tight text-ivory-50 max-w-4xl drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)] mb-5 sm:mb-7">
+            &ldquo;Some celebrations become memories. <br />
             <span className="italic text-gold-400 font-light">Some become legacies.&rdquo;</span>
           </h1>
 
           {/* Minimal Explore Our Story CTA */}
-          <div className="mt-4 flex flex-col sm:flex-row items-center gap-4">
+          <div className="mt-1 sm:mt-4 w-full max-w-[300px] sm:max-w-none sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
             <Button
               href="#about"
               onClick={handleScrollToStory}
               variant="gold"
               size="lg"
+              className="w-full sm:w-auto !px-6 !py-3.5 !text-[11px] sm:!px-9 sm:!py-4 sm:!text-sm shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
             >
               Explore Our Story
             </Button>
@@ -217,6 +218,7 @@ export default function VideoHero({
               href="#contact"
               variant="outline"
               size="lg"
+              className="w-full sm:w-auto !px-6 !py-3.5 !text-[11px] sm:!px-9 sm:!py-4 sm:!text-sm bg-burgundy-950/50 backdrop-blur-sm border-gold-400/75 text-gold-200 hover:text-gold-100"
             >
               Plan a Celebration
             </Button>

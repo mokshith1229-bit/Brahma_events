@@ -327,16 +327,51 @@ const pageTurnVariants = {
   }),
 }
 
+const mobileSlideVariants = {
+  enter: (direction) => ({
+    x: direction > 0 ? '26%' : '-26%',
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+  },
+  exit: (direction) => ({
+    x: direction > 0 ? '-26%' : '26%',
+    opacity: 0,
+  }),
+}
+
 export default function TopWorksChronicle() {
   const [[currentPage, pageDirection], setPageState] = useState([0, 1])
   const [selectedWork, setSelectedWork] = useState(null)
+  const [isMobileView, setIsMobileView] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 640
+  )
 
   const sectionRef = useRef(null)
+  const dragSheetRef = useRef(null)
+  const touchSwipeRef = useRef({
+    active: false,
+    startX: 0,
+    startY: 0,
+    startTime: 0,
+    axis: null,
+    dx: 0,
+  })
   const bgStripOneRef = useRef(null)
   const bgStripTwoRef = useRef(null)
   const bgStripThreeRef = useRef(null)
   const topWireRef = useRef(null)
   const bottomWireRef = useRef(null)
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined
+    const mq = window.matchMedia('(max-width: 639px)')
+    const onChange = (e) => setIsMobileView(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   const turnToPage = useCallback((nextIdx) => {
     setPageState(([prev]) => {
@@ -346,6 +381,66 @@ export default function TopWorksChronicle() {
       return [clamped, dir]
     })
   }, [])
+
+  const handleTouchStart = (e) => {
+    if (selectedWork || e.touches.length !== 1) return
+    const t = e.touches[0]
+    touchSwipeRef.current = {
+      active: true,
+      startX: t.clientX,
+      startY: t.clientY,
+      startTime: performance.now(),
+      axis: null,
+      dx: 0,
+    }
+    if (dragSheetRef.current) {
+      dragSheetRef.current.style.transition = 'none'
+    }
+  }
+
+  const handleTouchMove = (e) => {
+    const state = touchSwipeRef.current
+    if (!state.active || e.touches.length !== 1) return
+    const t = e.touches[0]
+    const dx = t.clientX - state.startX
+    const dy = t.clientY - state.startY
+
+    if (!state.axis) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        state.axis = 'x'
+      } else if (Math.abs(dy) > 10) {
+        state.axis = 'y'
+      }
+    }
+
+    if (state.axis === 'x') {
+      state.dx = dx
+      if (dragSheetRef.current) {
+        const clampedOffset = Math.max(-96, Math.min(96, dx * 0.42))
+        dragSheetRef.current.style.transform = `translate3d(${clampedOffset.toFixed(1)}px, 0, 0)`
+      }
+    }
+  }
+
+  const handleTouchEnd = () => {
+    const state = touchSwipeRef.current
+    if (!state.active) return
+    state.active = false
+
+    const sheetEl = dragSheetRef.current
+    if (sheetEl) {
+      sheetEl.style.transition = 'transform 180ms ease-out'
+      sheetEl.style.transform = ''
+    }
+
+    if (state.axis === 'x') {
+      const elapsed = performance.now() - state.startTime
+      const isSwipe = Math.abs(state.dx) > 46 || (Math.abs(state.dx) > 24 && elapsed < 260)
+      if (isSwipe) {
+        turnToPage(state.dx < 0 ? currentPage + 1 : currentPage - 1)
+      }
+    }
+  }
 
   const handleKeyDown = useCallback(
     (e) => {
@@ -529,8 +624,17 @@ export default function TopWorksChronicle() {
       <Container size="wide" className="relative z-10">
         {/* Stacked Sheet Shadow & Paper Layers Underneath */}
         <div
-          className="relative"
-          style={{ perspective: '2400px', perspectiveOrigin: '50% 45%' }}
+          ref={dragSheetRef}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          onTouchCancel={handleTouchEnd}
+          className="relative touch-pan-y"
+          style={
+            isMobileView
+              ? undefined
+              : { perspective: '2400px', perspectiveOrigin: '50% 45%' }
+          }
         >
           {/* Underlying folded sheet edges giving real physical stack depth */}
           <div
@@ -542,19 +646,24 @@ export default function TopWorksChronicle() {
             className="hidden sm:block pointer-events-none absolute inset-0 translate-x-1.5 translate-y-1.5 bg-[#E7DCC4] border border-[#1D1916]/75 shadow-md"
           />
 
-          {/* 3D Animated Turning Newspaper Sheet */}
+          {/* 3D Animated Turning Newspaper Sheet (Desktop) / Horizontal Slide (Mobile) */}
           <AnimatePresence mode="wait" custom={pageDirection}>
             <motion.div
               key={currentPage}
               custom={pageDirection}
-              variants={pageTurnVariants}
+              variants={isMobileView ? mobileSlideVariants : pageTurnVariants}
               initial="enter"
               animate="center"
               exit="exit"
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              transition={
+                isMobileView
+                  ? { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
+                  : { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+              }
               style={{
-                transformOrigin: 'left center',
-                transformStyle: 'preserve-3d',
+                ...(isMobileView
+                  ? {}
+                  : { transformOrigin: 'left center', transformStyle: 'preserve-3d' }),
                 backgroundImage:
                   'radial-gradient(rgba(29,25,22,0.035) 1px, transparent 0), linear-gradient(90deg, rgba(29,25,22,0.045) 0%, transparent 4%, transparent 49.4%, rgba(29,25,22,0.075) 50%, transparent 50.6%, transparent 96%, rgba(29,25,22,0.045) 100%)',
                 backgroundSize: '18px 18px, 100% 100%',
@@ -647,7 +756,8 @@ export default function TopWorksChronicle() {
                       <span className="text-[#8B1E24]">
                         HEADLINES: CM PROGRAM &bull; CONGRESS MEETING SEPT 2026 &bull; KRUSHI MELA &bull; DURGA PUJA
                       </span>
-                      <span>TURN PAGES BELOW &rarr;</span>
+                      <span className="hidden sm:inline">TURN PAGES BELOW &rarr;</span>
+                      <span className="sm:hidden text-[#8B1E24]">SWIPE TO SLIDE PAGES &harr;</span>
                     </div>
                   </header>
                 ) : (
@@ -668,17 +778,22 @@ export default function TopWorksChronicle() {
                 )}
 
                 {/* NEWSPAPER PAGE NAVIGATION & TURN CONTROLS */}
-                <div className="py-2.5 border-b-2 border-[#1D1916] flex flex-wrap items-center justify-between gap-3 bg-[#E9DEC7]/75 px-3 mt-0">
+                <div className="py-2.5 border-b-2 border-[#1D1916] flex items-center justify-between gap-2 sm:gap-3 bg-[#E9DEC7]/75 px-2.5 sm:px-3 mt-0">
                   <button
                     type="button"
                     onClick={() => turnToPage(currentPage - 1)}
-                    className="inline-flex items-center gap-1.5 font-sans text-[10px] uppercase tracking-[0.18em] font-bold px-3 py-1.5 border border-[#1D1916] hover:bg-[#1D1916] hover:text-[#F1E8D6] transition-colors cursor-pointer"
+                    aria-label="Previous page"
+                    className="hidden sm:inline-flex items-center gap-1.5 font-sans text-[10px] uppercase tracking-[0.18em] font-bold px-3 py-1.5 border border-[#1D1916] hover:bg-[#1D1916] hover:text-[#F1E8D6] transition-colors cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Prev Page</span>
+                    <span>Prev Page</span>
                   </button>
 
-                  <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                  <span className="sm:hidden font-sans text-[9px] uppercase tracking-[0.16em] font-bold text-[#8B1E24]">
+                    &larr; Swipe Page &rarr;
+                  </span>
+
+                  <div className="flex items-center justify-center gap-1.5 sm:gap-2">
                     {NEWSPAPER_PAGES.map((pg, idx) => {
                       const isCurr = idx === currentPage
                       return (
@@ -686,13 +801,14 @@ export default function TopWorksChronicle() {
                           key={pg.pageNo}
                           type="button"
                           onClick={() => turnToPage(idx)}
-                          className={`font-sans text-[10px] uppercase tracking-[0.16em] px-3 py-1 border transition-colors cursor-pointer ${
+                          className={`font-sans text-[10px] uppercase tracking-[0.14em] sm:tracking-[0.16em] px-2.5 sm:px-3 py-1 border transition-colors cursor-pointer ${
                             isCurr
                               ? 'bg-[#8B1E24] text-[#FBF7EE] border-[#8B1E24] font-bold'
                               : 'border-[#1D1916]/35 text-[#1D1916] hover:bg-[#1D1916] hover:text-[#F1E8D6] font-semibold'
                           }`}
                         >
-                          <span className="font-bold">{pg.pageNo}:</span>{' '}
+                          <span className="sm:hidden font-bold">{String(idx + 1).padStart(2, '0')}</span>
+                          <span className="hidden sm:inline font-bold">{pg.pageNo}:</span>{' '}
                           <span className="hidden md:inline">{pg.shortLabel}</span>
                         </button>
                       )
@@ -702,9 +818,10 @@ export default function TopWorksChronicle() {
                   <button
                     type="button"
                     onClick={() => turnToPage(currentPage + 1)}
-                    className="inline-flex items-center gap-1.5 font-sans text-[10px] uppercase tracking-[0.18em] font-bold px-3 py-1.5 bg-[#1D1916] text-[#F1E8D6] hover:bg-[#8B1E24] transition-colors cursor-pointer"
+                    aria-label="Turn page"
+                    className="hidden sm:inline-flex items-center gap-1.5 font-sans text-[10px] uppercase tracking-[0.18em] font-bold px-3 py-1.5 bg-[#1D1916] text-[#F1E8D6] hover:bg-[#8B1E24] transition-colors cursor-pointer"
                   >
-                    <span className="hidden sm:inline">Turn Page</span>
+                    <span>Turn Page</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1079,10 +1196,13 @@ export default function TopWorksChronicle() {
                   <span>
                     {activePageMeta.pageNo} OF 04 &bull; Brahma Events, Brahma Traders &amp; Sri Sai Decorators
                   </span>
+                  <span className="sm:hidden text-[#8B1E24] font-bold">
+                    &larr; Swipe to slide pages &rarr;
+                  </span>
                   <button
                     type="button"
                     onClick={() => turnToPage(currentPage + 1)}
-                    className="inline-flex items-center gap-1.5 text-[#8B1E24] hover:text-[#1D1916] font-bold cursor-pointer"
+                    className="hidden sm:inline-flex items-center gap-1.5 text-[#8B1E24] hover:text-[#1D1916] font-bold cursor-pointer"
                   >
                     <span>Turn to Next Page</span>
                     <ArrowRight className="w-3.5 h-3.5" />
