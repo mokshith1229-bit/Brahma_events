@@ -15,7 +15,7 @@ import Container from '../common/Container'
 import BRAND_INFO from '../../config/brand'
 
 import imgKrushiMela from '../../assets/images/experiences/sangeet/sangeet-01.jpg'
-import imgTirthaYatra from '../../assets/images/experiences/engagements/engagement-02.jpg'
+import imgBikashMela from '../../assets/images/projects/bikas-mela.jpeg'
 import imgCmProgram from '../../assets/images/experiences/sangeet/sangeet-07.jpg'
 import imgDistrictMeeting from '../../assets/images/experiences/sangeet/sangeet-02.jpg'
 import imgDurgaPuja from '../../assets/images/experiences/engagements/engagement-08.jpg'
@@ -28,8 +28,85 @@ gsap.registerPlugin(ScrollTrigger)
 
 const TOP_WORKS = [
   {
+    id: 'cm-program',
+    issueTag: 'STATE PROTOCOL',
+    category: 'public',
+    categoryLabel: 'Public & Civic Commissions',
+    title: 'CM Program Venue Setup Executed in Rayagada',
+    byline: 'Special Dispatch • Rayagada',
+    location: 'Rayagada, Odisha',
+    dateline: 'RAYAGADA • VIP PROTOCOL',
+    summary:
+      "Managed event setup and arrangements for a Chief Minister's public program in Rayagada.",
+    articleBody:
+      'Working under strict civic and security timelines, our production engineering division delivered reinforced ministerial dais construction, acoustic auditorium dispersion, media enclosures, and overnight venue dressing.',
+    image: imgCmProgram,
+    video: '/video/cm-program.mp4',
+    caption: 'Auditorium staging, dais security rails & formal illumination.',
+    objectPosition: 'object-center',
+    sources: [
+      {
+        label: 'Instagram (@brahma_events_rayagada)',
+        url: 'https://www.instagram.com/brahma_events_rayagada/',
+      },
+    ],
+  },
+  {
+    id: 'bikash-mela',
+    issueTag: 'GOVERNMENT EXHIBITION',
+    category: 'public',
+    categoryLabel: 'Government Exhibition & Event Management',
+    title: 'Bikash Mela – Celebrating Development & Progress',
+    byline: 'CHAPTER IV — EXHIBITIONS & PUBLIC EVENTS',
+    location: 'To be confirmed',
+    dateline: 'TO BE CONFIRMED',
+    summary:
+      'Bikash Mela represents a celebration of development, public participation and progress. Bringing together government departments, development initiatives, local enterprises and community organisations, the exhibition creates a platform to showcase achievements, promote awareness and connect citizens with opportunities.',
+    articleBody:
+      'A large-scale exhibition environment bringing together departmental displays, public information, local products and community engagement.',
+    image: imgBikashMela,
+    video: '/video/bikash-mela.mp4',
+    caption:
+      'A large-scale exhibition environment bringing together departmental displays, public information, local products and community engagement.',
+    objectPosition: 'object-center',
+    sources: [
+      {
+        label: 'Instagram (@brahma_events_rayagada)',
+        url: 'https://www.instagram.com/brahma_events_rayagada/',
+      },
+    ],
+  },
+  {
+    id: 'krushi-mela-2026',
+    issueTag: 'REGIONAL FAIR • CIVIC',
+    category: 'public',
+    categoryLabel: 'Public & Civic Commissions',
+    title: 'Krushi Mela 2026 Staged Across Rayagada',
+    byline: 'By Brahma Samachar Bureau • Rayagada',
+    location: 'Rayagada, Odisha',
+    dateline: 'RAYAGADA • 2026',
+    summary:
+      'Handled event management, setup, and production for the regional agricultural fair in Rayagada.',
+    articleBody:
+      'Across sprawling exhibition grounds in Rayagada, Brahma Events engineered multi-zone pavilion infrastructure, high-capacity weatherproof tenting, illuminated main-stage production, and seamless visitor logistics for Krushi Mela 2026.',
+    image: imgKrushiMela,
+    video: '/video/krushi-mela.mp4',
+    caption: 'Wide-span truss stage & twilight production arena for Krushi Mela 2026 in Rayagada.',
+    objectPosition: 'object-center',
+    sources: [
+      {
+        label: 'Instagram (@brahma_events_rayagada)',
+        url: 'https://www.instagram.com/brahma_events_rayagada/',
+      },
+      {
+        label: 'Press Reference',
+        url: 'https://www.google.com/search?q=Krushi+Mela+2026',
+      },
+    ],
+  },
+  {
     id: 'congress-meeting',
-    issueTag: 'FRONT PAGE LEAD • DISTRICT BRIEF',
+    issueTag: 'DISTRICT BRIEF',
     category: 'public',
     categoryLabel: 'Public & Civic Commissions',
     title: 'Congress Party Meeting — Sept 2026 Assembly',
@@ -50,83 +127,6 @@ const TOP_WORKS = [
       },
       {
         label: '@brahma_events_rayagada',
-        url: 'https://www.instagram.com/brahma_events_rayagada/',
-      },
-    ],
-  },
-  {
-    id: 'tirtha-yatra',
-    issueTag: 'CIVIC WELFARE',
-    category: 'public',
-    categoryLabel: 'Public & Civic Commissions',
-    title: 'Baristha Nagarika Tirtha Yatra Organized in Rayagada',
-    byline: 'Staff Correspondent • Brahma Traders Desk',
-    location: 'Rayagada, Odisha',
-    dateline: 'RAYAGADA, ODISHA',
-    summary:
-      'Organized and managed the senior citizen pilgrimage program in Rayagada, featured on Brahma Traders & Events.',
-    articleBody:
-      'Executed welcoming floral canopies, comfortable shaded seating arenas, ceremonial send-off logistics, and hospitality stations tailored for senior citizens embarking on the Baristha Nagarika Tirtha Yatra from Rayagada.',
-    image: imgTirthaYatra,
-    caption: 'Shaded floral departure pavilion arranged for senior citizen pilgrims.',
-    objectPosition: 'object-center',
-    sources: [
-      {
-        label: 'Brahma Traders & Events (Facebook)',
-        url: 'https://www.facebook.com/brahmatradersandevents/',
-      },
-      {
-        label: 'Community Coverage',
-        url: 'https://www.facebook.com/fb-answers/brahma-events-in-rayagada/',
-      },
-    ],
-  },
-  {
-    id: 'krushi-mela-2026',
-    issueTag: 'REGIONAL FAIR • CIVIC',
-    category: 'public',
-    categoryLabel: 'Public & Civic Commissions',
-    title: 'Krushi Mela 2026 Staged Across Rayagada',
-    byline: 'By Brahma Samachar Bureau • Rayagada',
-    location: 'Rayagada, Odisha',
-    dateline: 'RAYAGADA • 2026',
-    summary:
-      'Handled event management, setup, and production for the regional agricultural fair in Rayagada.',
-    articleBody:
-      'Across sprawling exhibition grounds in Rayagada, Brahma Events engineered multi-zone pavilion infrastructure, high-capacity weatherproof tenting, illuminated main-stage production, and seamless visitor logistics for Krushi Mela 2026.',
-    image: imgKrushiMela,
-    caption: 'Wide-span truss stage & twilight production arena for Krushi Mela 2026 in Rayagada.',
-    objectPosition: 'object-center',
-    sources: [
-      {
-        label: 'Instagram (@brahma_events_rayagada)',
-        url: 'https://www.instagram.com/brahma_events_rayagada/',
-      },
-      {
-        label: 'Press Reference',
-        url: 'https://www.google.com/search?q=Krushi+Mela+2026',
-      },
-    ],
-  },
-  {
-    id: 'cm-program',
-    issueTag: 'STATE PROTOCOL',
-    category: 'public',
-    categoryLabel: 'Public & Civic Commissions',
-    title: 'CM Program Venue Setup Executed in Rayagada',
-    byline: 'Special Dispatch • Rayagada',
-    location: 'Rayagada, Odisha',
-    dateline: 'RAYAGADA • VIP PROTOCOL',
-    summary:
-      "Managed event setup and arrangements for a Chief Minister's public program in Rayagada.",
-    articleBody:
-      'Working under strict civic and security timelines, our production engineering division delivered reinforced ministerial dais construction, acoustic auditorium dispersion, media enclosures, and overnight venue dressing.',
-    image: imgCmProgram,
-    caption: 'Auditorium staging, dais security rails & formal illumination.',
-    objectPosition: 'object-center',
-    sources: [
-      {
-        label: 'Instagram (@brahma_events_rayagada)',
         url: 'https://www.instagram.com/brahma_events_rayagada/',
       },
     ],
@@ -234,10 +234,10 @@ const NEWSPAPER_PAGES = [
 ]
 
 const PRESS_WIRE_ITEMS = [
-  'SAMACHAR: CONGRESS PARTY MEETING — SEPT 2026 ASSEMBLY',
-  'CM PROGRAM RAYAGADA',
+  'SAMACHAR: CM PROGRAM RAYAGADA',
+  'CONGRESS PARTY MEETING — SEPT 2026 ASSEMBLY',
   'KRUSHI MELA 2026 RAYAGADA',
-  'BARISTHA NAGARIKA TIRTHA YATRA',
+  'BIKASH MELA – CELEBRATING DEVELOPMENT & PROGRESS',
   'AMBADOLA DURGA PUJA 2026',
   'BISWAKARMA PUJA DAMANJODI',
   'GANESH PUJA PANDALS RAYAGADA',
@@ -246,6 +246,8 @@ const PRESS_WIRE_ITEMS = [
 
 function DesiPressPhoto({
   src,
+  videoSrc,
+  videoControls = false,
   alt,
   caption,
   aspectClass = 'aspect-[16/10]',
@@ -256,12 +258,27 @@ function DesiPressPhoto({
     <figure className="group">
       <div className={`relative overflow-hidden border border-[#1D1916] p-1 bg-[#F3EBDA] ${aspectClass}`}>
         <div className="relative w-full h-full overflow-hidden bg-[#241A19]">
-          <img
-            src={src}
-            alt={alt}
-            loading="lazy"
-            className={`w-full h-full object-cover ${objectPosition} contrast-[1.07] sepia-[0.14] brightness-[0.98] transition-transform duration-700 ease-out group-hover:scale-[1.035]`}
-          />
+          {videoSrc ? (
+            <video
+              src={videoSrc}
+              poster={src}
+              autoPlay
+              muted
+              loop
+              playsInline
+              controls={videoControls}
+              preload="metadata"
+              aria-label={alt}
+              className={`w-full h-full object-cover ${objectPosition} contrast-[1.07] sepia-[0.14] brightness-[0.98] transition-transform duration-700 ease-out group-hover:scale-[1.035]`}
+            />
+          ) : (
+            <img
+              src={src}
+              alt={alt}
+              loading="lazy"
+              className={`w-full h-full object-cover ${objectPosition} contrast-[1.07] sepia-[0.14] brightness-[0.98] transition-transform duration-700 ease-out group-hover:scale-[1.035]`}
+            />
+          )}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-[0.07]"
@@ -474,7 +491,7 @@ export default function TopWorksChronicle() {
       >
         <div ref={bgStripOneRef} className="whitespace-nowrap font-serif font-bold uppercase text-7xl sm:text-8xl text-[#EEDFBE] tracking-wider">
           {Array(3)
-            .fill('THE BRAHMA SAMACHAR • CONGRESS PARTY MEETING SEPT 2026 • RAYAGADA SPECIAL • CM PROGRAM • ')
+            .fill('THE BRAHMA SAMACHAR • CM PROGRAM RAYAGADA • RAYAGADA SPECIAL • CONGRESS PARTY MEETING SEPT 2026 • ')
             .join('')}
         </div>
         <div ref={bgStripTwoRef} className="whitespace-nowrap font-serif italic text-6xl sm:text-8xl text-[#C5A36B] tracking-wide">
@@ -484,7 +501,7 @@ export default function TopWorksChronicle() {
         </div>
         <div ref={bgStripThreeRef} className="whitespace-nowrap font-serif font-bold uppercase text-7xl sm:text-8xl text-[#EEDFBE] tracking-wider">
           {Array(3)
-            .fill('TIRTHA YATRA • DESTINATION WEDDINGS • GUNUPUR • VISAKHAPATNAM • ')
+            .fill('BIKASH MELA • DESTINATION WEDDINGS • GUNUPUR • VISAKHAPATNAM • ')
             .join('')}
         </div>
       </div>
@@ -628,7 +645,7 @@ export default function TopWorksChronicle() {
                     <div className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-[#1D1916] font-sans text-[10px] uppercase tracking-[0.18em] font-semibold text-[#1D1916]">
                       <span>{activePageMeta.pageNo} &bull; RAYAGADA, ODISHA</span>
                       <span className="text-[#8B1E24]">
-                        HEADLINES: CONGRESS MEETING SEPT 2026 &bull; CM PROGRAM &bull; KRUSHI MELA &bull; DURGA PUJA
+                        HEADLINES: CM PROGRAM &bull; CONGRESS MEETING SEPT 2026 &bull; KRUSHI MELA &bull; DURGA PUJA
                       </span>
                       <span>TURN PAGES BELOW &rarr;</span>
                     </div>
@@ -701,7 +718,7 @@ export default function TopWorksChronicle() {
                     <div className="space-y-8">
                       <div className="border-b-2 border-[#1D1916] pb-6">
                         <div className="inline-block bg-[#8B1E24] text-[#FBF7EE] font-sans text-[10px] uppercase tracking-[0.24em] font-bold px-3 py-1 mb-3">
-                          Front Page Lead &bull; Rayagada District Assembly
+                          Front Page Lead &bull; {leadStory.issueTag}
                         </div>
 
                         <h3
@@ -718,6 +735,7 @@ export default function TopWorksChronicle() {
                           >
                             <DesiPressPhoto
                               src={leadStory.image}
+                              videoSrc={leadStory.video}
                               alt={leadStory.title}
                               caption={leadStory.caption}
                               aspectClass="aspect-[16/9]"
@@ -779,10 +797,10 @@ export default function TopWorksChronicle() {
                               Turn to Page 02 &rarr;
                             </span>
                             <h4 className="font-serif font-bold text-xl mt-1">
-                              Tirtha Yatra, Krushi Mela 2026 &amp; CM Program
+                              Bikash Mela, Krushi Mela 2026 &amp; Congress Meeting
                             </h4>
                             <p className="font-sans text-[11px] opacity-80 mt-1">
-                              Senior pilgrimage, agricultural fair &amp; VIP state protocol staging.
+                              Government exhibition, agricultural fair &amp; Sept 2026 district assembly.
                             </p>
                           </button>
 
@@ -863,6 +881,7 @@ export default function TopWorksChronicle() {
 
                               <DesiPressPhoto
                                 src={item.image}
+                                videoSrc={item.video}
                                 alt={item.title}
                                 caption={item.caption}
                                 aspectClass="aspect-[16/10]"
@@ -1156,6 +1175,8 @@ export default function TopWorksChronicle() {
                     <div className="p-5 sm:p-8 space-y-5">
                       <DesiPressPhoto
                         src={selectedWork.image}
+                        videoSrc={selectedWork.video}
+                        videoControls
                         alt={selectedWork.title}
                         caption={selectedWork.caption}
                         aspectClass="aspect-[16/9]"

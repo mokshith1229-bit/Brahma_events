@@ -1,32 +1,80 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { Crown } from 'lucide-react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Button from '../common/Button'
 import IMAGES from '../../config/images'
-import localHeroVideo from './video/SRI SAI DECORATIONS 2.mp4'
 
 gsap.registerPlugin(ScrollTrigger)
 
+const DEFAULT_HERO_VIDEOS = ['/video/hero-1.mp4', '/video/hero-2.mp4']
+
 export default function VideoHero({
-  videoSrc = localHeroVideo,
+  videoSrc,
+  videoSources = DEFAULT_HERO_VIDEOS,
   posterSrc = IMAGES.hero.src,
 }) {
-  const [videoError, setVideoError] = useState(false)
-  const videoRef = useRef(null)
+  const playlist = useMemo(
+    () => (videoSrc ? [videoSrc] : videoSources),
+    [videoSrc, videoSources],
+  )
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [failedIndices, setFailedIndices] = useState([])
+  const videoRefs = useRef([])
   const heroRef = useRef(null)
   const heroMediaRef = useRef(null)
   const heroContentRef = useRef(null)
 
+  const allVideosFailed =
+    playlist.length === 0 || failedIndices.length >= playlist.length
+
   useEffect(() => {
-    // Attempt play to avoid autoplay policy restrictions
-    if (videoRef.current) {
-      videoRef.current.play().catch(() => {
-        // Autoplay policy or interaction restriction handled
-      })
-    }
-  }, [])
+    if (allVideosFailed) return
+
+    videoRefs.current.forEach((videoEl, idx) => {
+      if (!videoEl) return
+      if (idx === activeIndex) {
+        if (videoEl.readyState > 0) {
+          videoEl.currentTime = 0
+        }
+        videoEl.play().catch(() => {
+          // Autoplay policy or interaction restriction handled
+        })
+      } else {
+        videoEl.pause()
+      }
+    })
+  }, [activeIndex, allVideosFailed, playlist])
+
+  const handleVideoEnded = (idx) => {
+    if (idx !== activeIndex || playlist.length <= 1) return
+
+    setActiveIndex((prev) => {
+      for (let offset = 1; offset <= playlist.length; offset += 1) {
+        const nextIdx = (prev + offset) % playlist.length
+        if (!failedIndices.includes(nextIdx)) {
+          return nextIdx
+        }
+      }
+      return prev
+    })
+  }
+
+  const handleVideoError = (idx) => {
+    setFailedIndices((prev) => {
+      const nextFailed = prev.includes(idx) ? prev : [...prev, idx]
+      if (idx === activeIndex && nextFailed.length < playlist.length) {
+        for (let offset = 1; offset < playlist.length; offset += 1) {
+          const nextIdx = (idx + offset) % playlist.length
+          if (!nextFailed.includes(nextIdx)) {
+            setActiveIndex(nextIdx)
+            break
+          }
+        }
+      }
+      return nextFailed
+    })
+  }
 
   // GSAP ScrollTrigger parallax & scale out on hero scroll
   useEffect(() => {
@@ -95,21 +143,29 @@ export default function VideoHero({
         ref={heroMediaRef}
         className="absolute inset-0 w-full h-full z-0 overflow-hidden will-change-transform"
       >
-        {!videoError ? (
-          <video
-            ref={videoRef}
-            autoPlay
-            muted
-            loop
-            playsInline
-            poster={posterSrc}
-            onError={() => setVideoError(true)}
-            className="w-full h-full object-cover object-center filter brightness-[0.45] contrast-[1.08]"
-          >
-            <source src={videoSrc} type="video/mp4" />
-            <source src="/video/hero.mp4" type="video/mp4" />
-            <source src="/video/SRI SAI DECORATIONS 2.mp4" type="video/mp4" />
-          </video>
+        {!allVideosFailed ? (
+          playlist.map((src, idx) => (
+            <video
+              key={src}
+              ref={(el) => {
+                videoRefs.current[idx] = el
+              }}
+              src={src}
+              autoPlay={idx === 0}
+              muted
+              loop={playlist.length === 1}
+              playsInline
+              preload="auto"
+              poster={idx === 0 ? posterSrc : undefined}
+              onEnded={() => handleVideoEnded(idx)}
+              onError={() => handleVideoError(idx)}
+              className={`absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.45] contrast-[1.08] transition-opacity duration-700 ${
+                idx === activeIndex
+                  ? 'opacity-100 z-[1]'
+                  : 'opacity-0 z-0 pointer-events-none'
+              }`}
+            />
+          ))
         ) : (
           <motion.div
             initial={{ scale: 1.08 }}
@@ -146,21 +202,6 @@ export default function VideoHero({
             &ldquo;Some celebrations become memories. <br className="hidden sm:inline" />
             <span className="italic text-gold-400 font-light">Some become legacies.&rdquo;</span>
           </h1>
-
-          {/* Gold Hairline Ornament */}
-          <div className="flex items-center justify-center space-x-4 my-2 w-full max-w-xs">
-            <div className="h-px flex-1 bg-gradient-to-r from-transparent to-gold-500/80" />
-            <span className="text-gold-400 font-serif text-xs select-none">✦</span>
-            <div className="h-px flex-1 bg-gradient-to-l from-transparent to-gold-500/80" />
-          </div>
-
-          {/* Royal Crest / Location */}
-          <div className="inline-flex items-center space-x-2.5 px-4 py-1.5 border border-gold-500/40 bg-burgundy-950/80 backdrop-blur-md my-6 shadow-lg">
-            <Crown className="w-3.5 h-3.5 text-gold-400" />
-            <span className="font-royal text-[10px] sm:text-[11px] uppercase tracking-royal text-gold-200">
-              Brahma Events &bull; Rayagada, Odisha
-            </span>
-          </div>
 
           {/* Minimal Explore Our Story CTA */}
           <div className="mt-4 flex flex-col sm:flex-row items-center gap-4">

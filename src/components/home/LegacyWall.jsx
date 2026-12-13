@@ -693,7 +693,7 @@ export default function LegacyWall() {
           >
             <Sparkles className="w-3.5 h-3.5 text-gold-500" />
             <span className="text-xs uppercase tracking-royal font-sans font-semibold">
-              The Brahma Heritage Archive • Est. 2003
+              Brahma Events &amp; Traders &bull; Rayagada, Odisha
             </span>
             <Sparkles className="w-3.5 h-3.5 text-gold-500" />
           </div>
@@ -704,7 +704,7 @@ export default function LegacyWall() {
               isVelvet ? 'text-gold-200' : 'text-burgundy-950'
             }`}
           >
-            A Legacy Beyond Celebrations
+            The Legacy of Celebrations
           </h2>
 
           <div data-legacy-header className="flex items-center justify-center gap-4 my-5 sm:my-6">
@@ -719,8 +719,9 @@ export default function LegacyWall() {
               isVelvet ? 'text-ivory-200/85' : 'text-charcoal-800/85'
             }`}
           >
-            Two decades of royal celebrations arranged as an interactive motion field. Move across
-            the tiles to send ripples through the archive, or click any frame to inspect its record.
+            Explore our event heritage archive across weddings, cultural festivals, public
+            exhibitions, and production milestones in Rayagada, Odisha. Move across the frames or
+            click any tile to inspect its story.
           </p>
 
           {/* 5 Motion Controls + 2 Visual Texture Controls */}
@@ -983,7 +984,7 @@ export default function LegacyWall() {
               >
                 {hoveredState
                   ? `${hoveredState.exhibit.title} (${hoveredState.exhibit.year}) — ${hoveredState.exhibit.category}`
-                  : '31 Curated Heritage Photographs — Hover to ripple, click to inspect'}
+                  : '31 Portfolio Highlights — Hover to ripple, click to inspect'}
               </span>
             </div>
 
@@ -1025,7 +1026,7 @@ export default function LegacyWall() {
                 <div className="flex items-center gap-3">
                   <span className="w-2 h-2 rotate-45 bg-gold-400" />
                   <span className="text-[11px] sm:text-xs uppercase tracking-royal text-gold-300 font-sans font-medium">
-                    Brahma Royal Archive • {selectedExhibit.chapter}
+                    Brahma Events Archive &bull; {selectedExhibit.chapter}
                   </span>
                 </div>
 
@@ -1086,7 +1087,11 @@ export default function LegacyWall() {
 
                   <div className="mt-4 w-full text-center">
                     <div className="inline-block px-5 py-1.5 bg-gradient-to-r from-[#8C6F3D] via-[#DFBA7F] to-[#8C6F3D] text-[#1F1206] font-serif font-bold text-xs uppercase tracking-widest rounded-xs shadow-[0_3px_10px_rgba(0,0,0,0.5)] border border-[#FFE7B3]">
-                      EXHIBIT #{String(selectedExhibit.id).padStart(3, '0')} • YEAR {selectedExhibit.year}
+                      ARCHIVE #{String(selectedExhibit.id).padStart(3, '0')} &bull;{' '}
+                      {selectedExhibit.year === 'Year to be confirmed' ||
+                      selectedExhibit.year === 'To be confirmed'
+                        ? selectedExhibit.year
+                        : `YEAR ${selectedExhibit.year}`}
                     </div>
                   </div>
                 </div>
@@ -1111,7 +1116,7 @@ export default function LegacyWall() {
 
                   <div className="p-4 bg-[#2D0F1B]/70 border-l-2 border-gold-400 rounded-r-xs shadow-inner">
                     <p className="text-[10px] uppercase tracking-wider text-gold-400 font-serif font-bold mb-1">
-                      Curator’s Field Observation:
+                      Portfolio Note:
                     </p>
                     <p className="font-serif italic text-xs sm:text-sm text-ivory-100/90">
                       “{selectedExhibit.fieldNote}”
@@ -1121,7 +1126,7 @@ export default function LegacyWall() {
                   <div className="grid grid-cols-2 gap-3 pt-2 text-xs border-t border-gold-500/20">
                     <div>
                       <p className="text-[10px] uppercase text-ivory-300/50 font-sans tracking-wide">
-                        Master Artisans
+                        Production Team
                       </p>
                       <p className="text-ivory-100 font-serif font-medium mt-0.5">
                         {selectedExhibit.artisans}
@@ -1129,7 +1134,7 @@ export default function LegacyWall() {
                     </div>
                     <div>
                       <p className="text-[10px] uppercase text-ivory-300/50 font-sans tracking-wide">
-                        Archival Venue
+                        Location
                       </p>
                       <p className="text-ivory-100 font-serif font-medium mt-0.5">
                         {selectedExhibit.venue}
@@ -1140,14 +1145,14 @@ export default function LegacyWall() {
                   <div className="pt-3">
                     <a
                       href={`https://wa.me/${BRAND_INFO.contact.whatsapp}?text=${encodeURIComponent(
-                        `Hello Brahma Events, I am exploring your Heritage Salon Archive and was captivated by Exhibit #${selectedExhibit.id}: "${selectedExhibit.title}" (${selectedExhibit.year}). I would like to consult with your design atelier about creating a celebration inspired by this craftsmanship.`
+                        `Hello Brahma Events, I am exploring your Legacy of Celebrations archive and saw Exhibit #${selectedExhibit.id}: "${selectedExhibit.title}" (${selectedExhibit.year}). I would like to enquire about planning a similar event.`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2.5 w-full py-3 px-6 bg-gradient-to-r from-[#A37B3C] via-[#C5A36B] to-[#8C6F3D] hover:from-[#B89458] hover:via-[#DFBA7F] hover:to-[#A37B3C] text-[#241A19] font-sans font-semibold text-xs uppercase tracking-royal rounded-xs shadow-[0_6px_20px_rgba(0,0,0,0.6)] transition-all duration-300"
                     >
                       <MessageCircle className="w-4 h-4 fill-current" />
-                      <span>Consult Atelier About This Style</span>
+                      <span>Enquire About This Setup</span>
                     </a>
                   </div>
                 </div>
