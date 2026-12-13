@@ -70,6 +70,9 @@ export default function ArtistryCarousel() {
   const [activeSlot, setActiveSlot] = useState(1)
   const [hoveredSlot, setHoveredSlot] = useState(-1)
   const [inspectItem, setInspectItem] = useState(null)
+  const [isMobileView, setIsMobileView] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 640
+  )
 
   const sectionStageRef = useRef(null)
   const cylinderTrackRef = useRef(null)
@@ -87,9 +90,20 @@ export default function ArtistryCarousel() {
     baseSpeed: 0.28, // Gentle, stately cylindrical rotation
     stageWidth: 1200,
     isDragging: false,
+    dragAxis: null,
+    dragStartX: 0,
+    dragStartY: 0,
     dragLastX: 0,
     dragVelocity: 0,
   })
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined
+    const mq = window.matchMedia('(max-width: 639px)')
+    const onChange = (e) => setIsMobileView(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   const manualTweenRef = useRef(null)
   const cruiseTweenRef = useRef(null)
@@ -220,9 +234,9 @@ export default function ArtistryCarousel() {
       const isMobile = w < 640
       const isTablet = w >= 640 && w < 1024
 
-      // Cylinder radius & depth tuned per viewport for true convex cylindrical curve
-      const radiusX = isMobile ? Math.max(230, w * 0.62) : isTablet ? 410 : 510
-      const radiusZ = isMobile ? 210 : isTablet ? 300 : 370
+      // Cylinder radius & depth tuned per viewport; mobile uses wide non-overlapping 2.5D arc
+      const radiusX = isMobile ? Math.max(305, w * 0.92) : isTablet ? 410 : 510
+      const radiusZ = isMobile ? 0 : isTablet ? 300 : 370
 
       if (!reducedMotionRef.current && !cyl.isDragging) {
         cyl.phase += cyl.baseSpeed * cyl.cruiseFactor * dt + cyl.dragVelocity * dt
@@ -251,31 +265,41 @@ export default function ArtistryCarousel() {
         const cosA = Math.cos(angleRad)
         const sinA = Math.sin(angleRad)
 
-        // True circular cylindrical positions in 3D space
+        // True circular cylindrical positions on desktop/tablet; non-overlapping arc on mobile
         const xPos = sinA * radiusX
-        const zPos = (cosA - 1) * radiusZ
-        const yPos = (1 - Math.max(0, cosA)) * (isMobile ? 10 : 14)
+        const zPos = isMobile ? 0 : (cosA - 1) * radiusZ
+        const yPos = (1 - Math.max(0, cosA)) * (isMobile ? 16 : 14)
 
-        // Subtle uniform perspective scale so center stays crisp and wings curve softly back
-        const scale = clamp(0.68 + 0.34 * ((cosA + 1) * 0.5), 0.68, 1.02)
+        // Uniform perspective scale so center stays crisp and wings curve softly back
+        const scale = isMobile
+          ? clamp(0.76 + 0.24 * Math.max(0, cosA), 0.76, 1.0)
+          : clamp(0.68 + 0.34 * ((cosA + 1) * 0.5), 0.68, 1.02)
 
-        // Smooth cylindrical rotation around Y axis
-        const rotY = angleDeg * 0.82
+        // Subtle rotation on mobile (no Z-plane intersection), full cylindrical Y turn on larger screens
+        const rotY = isMobile ? angleDeg * 0.35 : angleDeg * 0.82
 
-        // Smooth back-half visibility fade so wrapping cards glide behind cleanly
+        // On mobile, fade out back/far-side cards cleanly before they can wrap behind center
         let opacity = 1
-        if (cosA < 0.38) {
+        if (isMobile) {
+          opacity = cosA < 0.72 ? clamp((cosA - 0.18) / 0.54, 0, 1) : 1
+        } else if (cosA < 0.38) {
           opacity = clamp((cosA + 0.38) / 0.76, 0, 1)
         }
 
         const zIndex = Math.round(60 + cosA * 40)
 
-        el.style.transform = `translate3d(${xPos.toFixed(2)}px, ${yPos.toFixed(
-          2
-        )}px, ${zPos.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`
+        el.style.transform = isMobile
+          ? `translate3d(${xPos.toFixed(2)}px, ${yPos.toFixed(2)}px, 0px) rotateY(${rotY.toFixed(
+              2
+            )}deg) scale(${scale.toFixed(4)})`
+          : `translate3d(${xPos.toFixed(2)}px, ${yPos.toFixed(2)}px, ${zPos.toFixed(
+              2
+            )}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`
         el.style.zIndex = String(zIndex)
         el.style.opacity = opacity.toFixed(3)
-        el.style.pointerEvents = cosA > 0.2 && opacity > 0.25 ? 'auto' : 'none'
+        el.style.visibility = opacity <= 0.01 ? 'hidden' : 'visible'
+        el.style.pointerEvents =
+          (isMobile ? cosA > 0.55 : cosA > 0.2) && opacity > 0.25 ? 'auto' : 'none'
       }
     }
 
@@ -334,23 +358,44 @@ export default function ArtistryCarousel() {
   const handlePointerDown = (e) => {
     if (e.target.closest('button')) return
     manualTweenRef.current?.kill()
-    cylinderRef.current.isDragging = true
-    cylinderRef.current.dragLastX = e.clientX
-    cylinderRef.current.dragVelocity = 0
+    const cyl = cylinderRef.current
+    cyl.isDragging = true
+    cyl.dragAxis = e.pointerType === 'mouse' ? 'x' : null
+    cyl.dragStartX = e.clientX
+    cyl.dragStartY = e.clientY
+    cyl.dragLastX = e.clientX
+    cyl.dragVelocity = 0
   }
 
   const handlePointerMove = (e) => {
     const cyl = cylinderRef.current
     if (!cyl.isDragging) return
+    if (!cyl.dragAxis) {
+      const totalDx = Math.abs(e.clientX - cyl.dragStartX)
+      const totalDy = Math.abs(e.clientY - cyl.dragStartY)
+      if (totalDx > 8 && totalDx > totalDy * 1.15) {
+        cyl.dragAxis = 'x'
+        cyl.dragLastX = e.clientX
+      } else if (totalDy > 8) {
+        cyl.dragAxis = 'y'
+        cyl.isDragging = false
+        return
+      } else {
+        return
+      }
+    }
+    if (cyl.dragAxis !== 'x') return
+
     const dx = e.clientX - cyl.dragLastX
     cyl.dragLastX = e.clientX
-    const deltaPhase = -dx / 250
+    const deltaPhase = -dx / (isMobileView ? 190 : 250)
     cyl.phase += deltaPhase
     cyl.dragVelocity = clamp(deltaPhase * 16, -5, 5)
   }
 
   const handlePointerUp = () => {
     cylinderRef.current.isDragging = false
+    cylinderRef.current.dragAxis = null
   }
 
   const activeCategoryIdx = activeSlot % ARTISTRY_ITEMS.length
@@ -368,8 +413,8 @@ export default function ArtistryCarousel() {
           handlePointerUp()
           setHoveredSlot(-1)
         }}
-        style={{ perspective: '1650px' }}
-        className="relative w-full h-[455px] sm:h-[490px] lg:h-[525px] flex items-center justify-center overflow-hidden select-none cursor-grab active:cursor-grabbing"
+        style={{ perspective: isMobileView ? '1200px' : '1650px' }}
+        className="relative w-full h-[420px] sm:h-[490px] lg:h-[525px] flex items-center justify-center overflow-hidden select-none touch-pan-y cursor-grab active:cursor-grabbing"
       >
         {/* Soft Luxury Stage Shadow & Architectural Gold Horizon Arc */}
         <div
@@ -422,7 +467,7 @@ export default function ArtistryCarousel() {
         {/* 3D Cylindrical Track Wrapper */}
         <div
           ref={cylinderTrackRef}
-          style={{ transformStyle: 'preserve-3d' }}
+          style={isMobileView ? undefined : { transformStyle: 'preserve-3d' }}
           className="relative w-full h-full flex items-center justify-center"
         >
           {RING_CARDS.map((card) => {
@@ -437,7 +482,9 @@ export default function ArtistryCarousel() {
                 }}
                 onMouseEnter={() => setHoveredSlot(card.ringIdx)}
                 onMouseLeave={() => setHoveredSlot(-1)}
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[250px] sm:w-[295px] lg:w-[320px] h-[375px] sm:h-[405px] lg:h-[430px] will-change-transform [backface-visibility:hidden] [transform-style:preserve-3d]"
+                className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[236px] sm:w-[295px] lg:w-[320px] h-[355px] sm:h-[405px] lg:h-[430px] will-change-transform [backface-visibility:hidden] ${
+                  isMobileView ? '' : '[transform-style:preserve-3d]'
+                }`}
               >
                 <article
                   onClick={() => handleCardAction(card, isCenter)}
@@ -448,7 +495,7 @@ export default function ArtistryCarousel() {
                   }`}
                 >
                   {/* Top Full-Bleed Artistry Photo */}
-                  <div className="relative h-[48%] w-full overflow-hidden bg-charcoal-950">
+                  <div className="relative h-[44%] sm:h-[48%] w-full overflow-hidden bg-charcoal-950">
                     <img
                       src={card.data.src}
                       alt={card.data.title}
@@ -488,10 +535,10 @@ export default function ArtistryCarousel() {
                   {/* Consistent Royal Burgundy Content Panel Across All Positions */}
                   <div
                     style={{ backgroundImage: CARD_BODY_GRADIENT }}
-                    className="relative flex-1 px-5 sm:px-6 pt-3 pb-5 flex flex-col items-center justify-between text-center"
+                    className="relative flex-1 px-4 sm:px-6 pt-2.5 sm:pt-3 pb-4 sm:pb-5 flex flex-col items-center justify-between text-center"
                   >
                     <div>
-                      <div className="flex items-center justify-center gap-2.5 mb-2">
+                      <div className="flex items-center justify-center gap-2.5 mb-1.5 sm:mb-2">
                         <span className="w-5 h-px bg-[#C5A36B]/55" />
                         <span className="font-royal text-[10px] uppercase tracking-[0.22em] font-semibold text-[#D4B57C]">
                           {card.eyebrow}
@@ -499,7 +546,7 @@ export default function ArtistryCarousel() {
                         <span className="w-5 h-px bg-[#C5A36B]/55" />
                       </div>
 
-                      <h4 className="font-serif text-xl sm:text-[22px] leading-snug mb-2 font-normal text-[#F7F2E9]">
+                      <h4 className="font-serif text-lg sm:text-[22px] leading-snug mb-1.5 sm:mb-2 font-normal text-[#F7F2E9]">
                         {card.data.title}
                       </h4>
 
